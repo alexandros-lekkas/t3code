@@ -2,6 +2,7 @@ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog
 import { useRender } from "@base-ui/react/use-render";
 
 import { cn } from "~/lib/utils";
+import { OverlayPresenceBoundary, useOverlayPresenceRoot } from "~/components/ui/overlay-presence";
 import {
   DIALOG_BACKDROP_CLASS,
   DIALOG_MOBILE_SHEET_CLASS,
@@ -14,11 +15,23 @@ import {
   useDialogActionInitialFocus,
 } from "~/components/ui/dialog";
 
-function AlertDialog<Payload>(props: AlertDialogPrimitive.Root.Props<Payload>) {
+/** Closes with its exit motion when an OverlayPresence around it empties. */
+function AlertDialog<Payload>({
+  open,
+  onOpenChangeComplete,
+  ...props
+}: AlertDialogPrimitive.Root.Props<Payload>) {
+  const presence = useOverlayPresenceRoot(open, onOpenChangeComplete);
   return (
-    <ControlledOpenContext value={props.open}>
-      <AlertDialogPrimitive.Root {...props} />
-    </ControlledOpenContext>
+    <OverlayPresenceBoundary>
+      <ControlledOpenContext value={presence.open}>
+        <AlertDialogPrimitive.Root
+          {...props}
+          open={presence.open}
+          onOpenChangeComplete={presence.onOpenChangeComplete}
+        />
+      </ControlledOpenContext>
+    </OverlayPresenceBoundary>
   );
 }
 
@@ -124,7 +137,7 @@ function AlertDialogFooter({
 function AlertDialogTitle({ className, ...props }: AlertDialogPrimitive.Title.Props) {
   return (
     <AlertDialogPrimitive.Title
-      className={cn("wrap-anywhere shrink-0 font-semibold text-xl leading-snug", className)}
+      className={cn("wrap-anywhere shrink-0 font-semibold text-xl leading-none", className)}
       data-slot="alert-dialog-title"
       {...props}
     />
@@ -135,7 +148,7 @@ function AlertDialogDescription({ className, ...props }: AlertDialogPrimitive.De
   return (
     <AlertDialogPrimitive.Description
       className={cn(
-        "wrap-anywhere max-h-[min(24rem,60dvh)] min-h-0 overflow-y-auto overscroll-contain text-muted-foreground text-sm select-text",
+        "scroll-fade-y wrap-anywhere max-h-[min(24rem,60dvh)] min-h-0 overflow-y-auto overscroll-contain text-muted-foreground text-sm select-text",
         className,
       )}
       data-slot="alert-dialog-description"

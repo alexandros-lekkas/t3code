@@ -14,6 +14,7 @@ import {
 import { cn } from "~/lib/utils";
 import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
 import { Button, type ButtonVariant } from "~/components/ui/button";
+import { OverlayPresenceBoundary, useOverlayPresenceRoot } from "~/components/ui/overlay-presence";
 import {
   DIALOG_BACKDROP_CLASS,
   DIALOG_MEDIA_BACKDROP_CLASS,
@@ -43,11 +44,23 @@ function renderRetainedPopup(props: ComponentProps<"div">, state: { open: boolea
   );
 }
 
-function Dialog<Payload>(props: DialogPrimitive.Root.Props<Payload>) {
+/** Closes with its exit motion when an OverlayPresence around it empties. */
+function Dialog<Payload>({
+  open,
+  onOpenChangeComplete,
+  ...props
+}: DialogPrimitive.Root.Props<Payload>) {
+  const presence = useOverlayPresenceRoot(open, onOpenChangeComplete);
   return (
-    <ControlledOpenContext value={props.open}>
-      <DialogPrimitive.Root {...props} />
-    </ControlledOpenContext>
+    <OverlayPresenceBoundary>
+      <ControlledOpenContext value={presence.open}>
+        <DialogPrimitive.Root
+          {...props}
+          open={presence.open}
+          onOpenChangeComplete={presence.onOpenChangeComplete}
+        />
+      </ControlledOpenContext>
+    </OverlayPresenceBoundary>
   );
 }
 
@@ -221,10 +234,21 @@ function DialogFooter({
   );
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+function DialogTitle({
+  className,
+  size = "default",
+  ...props
+}: DialogPrimitive.Title.Props & {
+  /** `sm` for short forms whose title is a label, not a heading. */
+  size?: "default" | "sm";
+}) {
   return (
     <DialogPrimitive.Title
-      className={cn("wrap-anywhere font-semibold text-xl leading-snug", className)}
+      className={cn(
+        "wrap-anywhere font-semibold leading-none",
+        size === "sm" ? "text-base" : "text-xl",
+        className,
+      )}
       data-slot="dialog-title"
       {...props}
     />

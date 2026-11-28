@@ -1,5 +1,5 @@
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
-import { SearchIcon } from "lucide-react";
+import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
 import { useRef } from "react";
 import type * as React from "react";
 import { cn } from "~/lib/utils";
@@ -9,7 +9,6 @@ import {
   AutocompleteCollection,
   AutocompleteGroup,
   AutocompleteGroupLabel,
-  AutocompleteInput,
   AutocompleteItem,
   AutocompleteList,
   AutocompleteListHeading,
@@ -17,6 +16,8 @@ import {
 } from "~/components/ui/autocomplete";
 import { DIALOG_BACKDROP_CLASS, DIALOG_POPUP_CLASS } from "~/components/ui/dialog-styles";
 import { Button } from "~/components/ui/button";
+import { searchFieldInputClassName } from "~/components/ui/search-input";
+import { SearchListRowShortcut, SearchListSearch } from "~/components/ui/search-list";
 
 const CommandDialog = CommandDialogPrimitive.Root;
 
@@ -106,33 +107,30 @@ function Command({
 function CommandInput({
   className,
   placeholder,
+  startAddon,
   ...props
-}: React.ComponentProps<typeof AutocompleteInput>) {
+}: Omit<AutocompletePrimitive.Input.Props, "size" | "className"> & {
+  /** Classes for the field around the input (the palette adds end padding for its action label). */
+  className?: string | undefined;
+  /** Replaces the search icon, as the palette's submenu back button does. */
+  startAddon?: React.ReactNode;
+  ref?: React.Ref<HTMLInputElement>;
+}) {
   return (
-    <div className="px-[var(--command-shell-inset)] py-1.5 [&_[data-slot=autocomplete-start-addon]]:ps-[calc(var(--command-shell-inset)+0.0625rem)]">
-      <AutocompleteInput
+    <SearchListSearch size="dialog" icon={startAddon} className={className}>
+      <AutocompletePrimitive.Input
         autoFocus
-        className={cn(
-          "border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0 placeholder:text-placeholder *:data-[slot=autocomplete-input]:ps-9! sm:*:data-[slot=autocomplete-input]:ps-[calc(var(--command-shell-inset)+1.5rem)]!",
-          className,
-        )}
+        className={cn(searchFieldInputClassName, "text-base")}
+        data-slot="autocomplete-input"
         placeholder={placeholder}
-        size="lg"
-        startAddon={<SearchIcon className="translate-x-0.5 text-icon-muted" />}
         {...props}
       />
-    </div>
+    </SearchListSearch>
   );
 }
 
-function CommandList({ className, ...props }: React.ComponentProps<typeof AutocompleteList>) {
-  return (
-    <AutocompleteList
-      className={cn("not-empty:scroll-py-2 not-empty:p-2", className)}
-      data-slot="command-list"
-      {...props}
-    />
-  );
+function CommandList(props: Omit<React.ComponentProps<typeof AutocompleteList>, "size">) {
+  return <AutocompleteList size="dialog" data-slot="command-list" {...props} />;
 }
 
 function CommandListVirtualized({
@@ -191,16 +189,12 @@ function CommandItem({
   className,
   active,
   ...props
-}: React.ComponentProps<typeof AutocompleteItem> & { active?: boolean }) {
+}: Omit<React.ComponentProps<typeof AutocompleteItem>, "highlight"> & { active?: boolean }) {
   return (
     <AutocompleteItem
-      className={cn(
-        "py-1.5 data-selected:bg-foreground/[0.06] data-highlighted:bg-foreground/[0.09] data-highlighted:text-foreground [&[data-highlighted][data-selected]]:bg-foreground/[0.09] [&[data-highlighted][data-selected]]:text-foreground",
-        active !== undefined &&
-          "cursor-pointer hover:bg-transparent hover:text-inherit data-highlighted:bg-transparent data-highlighted:text-inherit data-selected:bg-transparent data-selected:text-inherit [&[data-highlighted][data-selected]]:bg-transparent [&[data-highlighted][data-selected]]:text-inherit",
-        active && "bg-accent! text-accent-foreground!",
-        className,
-      )}
+      // Nothing is chosen in a command list, so its cursor takes the selected fill.
+      highlight={active === undefined ? "cursor" : "none"}
+      className={cn(active && "state-selected", className)}
       data-active={active || undefined}
       data-slot="command-item"
       {...props}
@@ -208,24 +202,13 @@ function CommandItem({
   );
 }
 
-function CommandShortcut({ className, ...props }: React.ComponentProps<"kbd">) {
-  return (
-    <kbd
-      className={cn(
-        "ms-auto font-medium font-sans text-secondary-label text-xs tracking-widest",
-        className,
-      )}
-      data-slot="command-shortcut"
-      {...props}
-    />
-  );
-}
+const CommandShortcut = SearchListRowShortcut;
 
 function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "relative flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] border-t border-foreground/[0.07] bg-foreground/[0.025] px-[var(--command-content-inset)] py-2.5 font-medium text-sm text-muted-foreground [&_[data-slot=kbd-group]]:font-sans [&_[data-slot=kbd]]:bg-foreground/[0.08] [&_[data-slot=kbd]]:text-foreground [&_[data-slot=kbd]]:ring-0",
+        "relative flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] bg-foreground/[0.025] px-[var(--command-content-inset)] py-2.5 font-medium text-sm text-muted-foreground [&_[data-slot=kbd-group]]:font-sans [&_[data-slot=kbd]]:bg-foreground/[0.08] [&_[data-slot=kbd]]:text-foreground [&_[data-slot=kbd]]:ring-0",
         className,
       )}
       data-slot="command-footer"

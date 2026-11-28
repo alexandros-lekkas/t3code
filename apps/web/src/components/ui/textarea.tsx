@@ -7,12 +7,15 @@ import { cn } from "~/lib/utils";
 type TextareaProps = React.ComponentProps<"textarea"> & {
   size?: "sm" | "default" | "lg" | number;
   unstyled?: boolean;
+  /** One line tall, like an input, until the caller clears it. Content still grows it. */
+  collapsed?: boolean;
 };
 
 function Textarea({
   className,
   size = "default",
   unstyled = false,
+  collapsed = false,
   rows,
   ...props
 }: TextareaProps) {
@@ -32,12 +35,13 @@ function Textarea({
         render={(defaultProps) => (
           <textarea
             className={cn(
-              "field-sizing-content max-h-64 w-full rounded-[inherit] px-[calc(--spacing(3)-1px)] py-[calc(--spacing(1.5)-1px)] outline-none wrap-anywhere",
+              "field-sizing-content max-h-64 w-full rounded-[inherit] px-[calc(--spacing(3)-1px)] py-[calc(--spacing(1.5)-1px)] outline-none wrap-anywhere transition-[min-height] duration-(--motion-duration-base) ease-standard motion-reduce:transition-none",
               rows === undefined && "min-h-17.5 max-sm:min-h-20.5",
               size === "sm" && "px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)]",
               size === "sm" && rows === undefined && "min-h-16.5 max-sm:min-h-19.5",
               size === "lg" && "py-[calc(--spacing(2)-1px)]",
               size === "lg" && rows === undefined && "min-h-18.5 max-sm:min-h-21.5",
+              collapsed && "min-h-0 max-sm:min-h-0",
             )}
             // field-sizing: content ignores `rows`, so an explicit row count sets the minimum height.
             style={

@@ -3,6 +3,12 @@ import { ChevronsUpDownIcon, XIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 import { Input } from "~/components/ui/input";
+import {
+  SEARCH_LIST_GROUP_LABEL_CLASS,
+  searchListEmptyVariants,
+  searchListListVariants,
+  searchListRowVariants,
+} from "~/components/ui/search-list";
 import { ScrollArea } from "~/components/ui/scroll-area";
 
 const Autocomplete = AutocompletePrimitive.Root;
@@ -28,7 +34,7 @@ function AutocompleteInput({
       {startAddon && (
         <div
           aria-hidden="true"
-          className="[&_svg]:-mx-0.5 pointer-events-none has-[button]:pointer-events-auto absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-1px)] opacity-80 has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-1px)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4"
+          className="[&_svg]:-mx-0.5 pointer-events-none has-[button]:pointer-events-auto absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-1px)] opacity-80 has-[+[data-slot=input-control][data-size=sm]]:ps-[calc(--spacing(2.5)-1px)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4"
           data-slot="autocomplete-start-addon"
         >
           {startAddon}
@@ -100,33 +106,38 @@ function AutocompletePopup({
         side={side}
         sideOffset={sideOffset}
       >
-        <span
+        {/* The Popup is the glass surface so its own transition drives open and close. */}
+        <AutocompletePrimitive.Popup
           className={cn(
-            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 transition-[scale,opacity] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+            // Electron drag hit-testing ignores z-index; items over a drag region would swallow clicks.
+            "dropdown-glass surface-raised surface-raised-floating popup-motion relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg transition-[opacity,scale,translate] [-webkit-app-region:no-drag]",
             className,
           )}
+          data-slot="autocomplete-popup"
+          {...props}
         >
-          <AutocompletePrimitive.Popup
-            // Electron drag hit-testing ignores z-index; items over a drag region would swallow clicks.
-            className="flex max-h-[min(var(--available-height),23rem)] flex-1 flex-col text-foreground [-webkit-app-region:no-drag]"
-            data-slot="autocomplete-popup"
-            {...props}
-          >
+          <div className="flex max-h-[min(var(--available-height),23rem)] flex-1 flex-col text-foreground">
             {children}
-          </AutocompletePrimitive.Popup>
-        </span>
+          </div>
+        </AutocompletePrimitive.Popup>
       </AutocompletePrimitive.Positioner>
     </AutocompletePrimitive.Portal>
   );
 }
 
-function AutocompleteItem({ className, children, ...props }: AutocompletePrimitive.Item.Props) {
+/** A row. Its look comes from `searchListRowVariants`; build its content from the `SearchListRow*` slots. */
+function AutocompleteItem({
+  className,
+  children,
+  highlight = "hover",
+  ...props
+}: AutocompletePrimitive.Item.Props & {
+  /** How the keyboard cursor paints; `none` when the caller paints the active row (see CommandItem). */
+  highlight?: "hover" | "cursor" | "none";
+}) {
   return (
     <AutocompletePrimitive.Item
-      className={cn(
-        "flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-base outline-none hover:bg-accent data-disabled:pointer-events-none data-selected:bg-accent/50 data-selected:text-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground [&[data-highlighted][data-selected]]:bg-accent [&[data-highlighted][data-selected]]:text-accent-foreground data-disabled:opacity-64 sm:min-h-7 sm:text-sm [&_svg:not([class*='text-'])]:text-muted-foreground",
-        className,
-      )}
+      className={cn(searchListRowVariants({ highlight }), className)}
       data-slot="autocomplete-item"
       {...props}
     >
@@ -145,12 +156,10 @@ function AutocompleteGroup({ className, ...props }: AutocompletePrimitive.Group.
   );
 }
 
-const GROUP_LABEL_CLASS_NAME = "px-2 py-1.5 font-medium text-muted-foreground text-xs";
-
 function AutocompleteGroupLabel({ className, ...props }: AutocompletePrimitive.GroupLabel.Props) {
   return (
     <AutocompletePrimitive.GroupLabel
-      className={cn(GROUP_LABEL_CLASS_NAME, className)}
+      className={cn(SEARCH_LIST_GROUP_LABEL_CLASS, className)}
       data-slot="autocomplete-group-label"
       {...props}
     />
@@ -160,7 +169,7 @@ function AutocompleteGroupLabel({ className, ...props }: AutocompletePrimitive.G
 function AutocompleteListHeading({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn(GROUP_LABEL_CLASS_NAME, className)}
+      className={cn(SEARCH_LIST_GROUP_LABEL_CLASS, className)}
       data-slot="autocomplete-group-label"
       role="presentation"
       {...props}
@@ -181,22 +190,23 @@ function AutocompleteListVirtualized({ className, ...props }: AutocompletePrimit
 function AutocompleteEmpty({ className, ...props }: AutocompletePrimitive.Empty.Props) {
   return (
     <AutocompletePrimitive.Empty
-      className={cn(
-        "not-empty:p-2 text-center text-base text-muted-foreground sm:text-sm",
-        className,
-      )}
+      className={cn(searchListEmptyVariants({ size: "popover" }), className)}
       data-slot="autocomplete-empty"
       {...props}
     />
   );
 }
 
-function AutocompleteList({ className, ...props }: AutocompletePrimitive.List.Props) {
+function AutocompleteList({
+  className,
+  size = "popover",
+  ...props
+}: AutocompletePrimitive.List.Props & { size?: "dialog" | "popover" }) {
   return (
     // A flex column lets the viewport shrink with a height-capped parent instead of overflowing it.
     <ScrollArea className="flex flex-col" scrollbarGutter scrollFade>
       <AutocompletePrimitive.List
-        className={cn("not-empty:scroll-py-1 not-empty:p-1", className)}
+        className={cn(searchListListVariants({ size }), className)}
         data-slot="autocomplete-list"
         {...props}
       />

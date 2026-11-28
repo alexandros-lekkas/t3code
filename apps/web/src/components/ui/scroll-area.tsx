@@ -22,7 +22,7 @@ function getVirtualizedScrollFadeClassName({ top, bottom }: { top: boolean; bott
 function ScrollArea({
   className,
   children,
-  scrollFade = false,
+  scrollFade = true,
   scrollFadePadding = true,
   scrollbarGutter = false,
   hideScrollbars = false,
@@ -41,6 +41,7 @@ function ScrollArea({
   radius?: "inherit" | "none";
   viewportTabIndex?: number;
 }) {
+  const outOfTabOrder = viewportTabIndex !== undefined && viewportTabIndex < 0;
   return (
     <ScrollAreaPrimitive.Root
       className={cn(
@@ -53,11 +54,15 @@ function ScrollArea({
       <ScrollAreaPrimitive.Viewport
         {...(viewportTabIndex === undefined ? {} : { tabIndex: viewportTabIndex })}
         className={cn(
-          "h-full max-h-[inherit] overflow-auto overscroll-contain rounded-[inherit] outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-has-overflow-x:overscroll-x-contain",
+          "h-full max-h-[inherit] overflow-auto overscroll-contain rounded-[inherit] outline-none data-has-overflow-x:overscroll-x-contain",
+          // A viewport out of the tab order can still take focus from a click or a
+          // closing popup, and should not frame the whole region when it does.
+          !outOfTabOrder &&
+            "transition-shadow focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
           chainVerticalScroll && "overscroll-y-auto",
-          scrollFade &&
-            "mask-t-from-[calc(100%-min(var(--fade-size),var(--scroll-area-overflow-y-start)))] mask-b-from-[calc(100%-min(var(--fade-size),var(--scroll-area-overflow-y-end)))] mask-l-from-[calc(100%-min(var(--fade-size),var(--scroll-area-overflow-x-start)))] mask-r-from-[calc(100%-min(var(--fade-size),var(--scroll-area-overflow-x-end)))] focus-visible:mask-none [--fade-size:1.5rem]",
-          scrollFade && scrollFadePadding && "scroll-p-[var(--fade-size)]",
+          scrollFade && "scroll-fade",
+          scrollFade && !outOfTabOrder && "focus-visible:mask-none",
+          scrollFade && scrollFadePadding && "scroll-p-(--scroll-fade-size)",
           scrollFade && !scrollFadePadding && "has-focus-visible:mask-none",
           scrollbarGutter && "scrollbar-gutter-stable",
           hideScrollbars &&
