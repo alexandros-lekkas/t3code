@@ -1350,104 +1350,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
-/* Fork palette (Cogenly look): a cool near-black canvas, neutral primary in place of blue, and
-   quieter borders. Kept in one block after upstream's defaults so upstream merges never touch it;
-   named themes below still override it. */
-:root {
-  --foreground: var(--color-zinc-800);
-  --card-foreground: var(--color-zinc-800);
-  --popover-foreground: var(--color-zinc-800);
-  --primary: #141416;
-  --message-surface: var(--accent);
-  --ring: color-mix(in srgb, var(--foreground) 55%, transparent);
-  --sidebar-content-inset: 0.75rem;
-  --sidebar-row-content-inset: 0.875rem;
-  --chat-content-max-width: 53.8125rem;
-
-  @variant dark {
-    --background: #0d0d0f;
-    --composer-surface: #121516;
-    --surface-edge: rgb(255 255 255 / 2.2%);
-    --inline-code-surface: #1e2023;
-    --surface-raised: #121417;
-    --foreground: #f2f4f7;
-    --card: #16181b;
-    --card-foreground: #f2f4f7;
-    --popover: #16181b;
-    --popover-foreground: #f2f4f7;
-    --primary: #f2f4f7;
-    --primary-foreground: #0d0d0f;
-    --ring: color-mix(in srgb, var(--foreground) 45%, transparent);
-    --muted-foreground: #7d7f84;
-    --message-surface: #131518;
-    --border: --alpha(var(--color-white) / 6%);
-    --input: --alpha(var(--color-white) / 8%);
-    --update-foreground: var(--primary);
-  }
-}
-
-[data-app-sidebar] {
-  --foreground: var(--color-zinc-800);
-  --card-foreground: var(--color-zinc-800);
-  --sidebar-foreground: var(--color-zinc-800);
-  --sidebar-input-surface: var(--color-zinc-100);
-
-  @variant dark {
-    --sidebar-card: #101314;
-    --sidebar-input-surface: #131518;
-    --background: #0d0d0f;
-    --foreground: #f2f4f7;
-    --card: #0d0d0f;
-    --accent: #191b1e;
-    --muted: #0b0b0d;
-    --muted-foreground: #7d7f84;
-    --sidebar-row-hover: #141718;
-    --sidebar-row-active: #191b1e;
-    --sidebar-row-selected: #191b1e;
-    --secondary-label: #7d7f84;
-  }
-}
-
-/* Seamless shell: no divider between the sidebar and the page. The width comes from a variant
-   utility in ui/sidebar.tsx, which outranks a plain rule here. */
-[data-slot="sidebar-container"]:where([data-app-sidebar], [data-app-sidebar] *) {
-  border-inline-width: 0 !important;
-}
-
-/* The open thread's card: a faint rim, a soft wash from the top-left corner and a short shadow. */
-[data-app-sidebar] [data-sidebar-row][aria-current] {
-  @variant dark {
-    background-image: radial-gradient(130% 160% at 0 0, rgb(255 255 255 / 7%), transparent 55%);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 5%),
-      0 1px 2px rgb(0 0 0 / 30%);
-  }
-}
-
-/* While an animated panel changes the page's width (layoutResizeFade.ts), the page fades out and
-   comes back at its new width, so text never rewraps in view. Out is quick; in is the default. */
-[data-slot="sidebar-inset"] > *,
-[data-chat-column] {
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity 160ms ease-out;
-  }
-}
-
-[data-layout-resizing="page"] [data-slot="sidebar-inset"] > *,
-[data-layout-resizing] [data-chat-column] {
-  opacity: 0;
-  transition-duration: 70ms;
-}
-
-html .chat-markdown :not(pre) > code {
-  border-color: var(--contrast-border);
-  border-radius: 0.375rem;
-  background: var(--inline-code-surface, var(--muted));
-}
-
-html .chat-markdown pre {
-  border-radius: 0.75rem;
-}
+/* Fork (Cogenly look): tokens and theme keys that override the defaults above. Named themes
+   below still outrank them. The rest of the fork's CSS is imported at the end of this file. */
+@import "./cogenly/tokens.css";
 
 /* Theme files are expressed in app color roles and mapped to the existing
    semantic surface tokens here. Keep this block after the sidebar-version
@@ -2814,3 +2719,8 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* Fork (Cogenly look): utilities, global rules and chat markdown, after everything upstream. */
+@import "./cogenly/utilities.css";
+@import "./cogenly/base.css";
+@import "./cogenly/markdown.css";

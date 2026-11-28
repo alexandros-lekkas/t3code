@@ -1,0 +1,779 @@
+/* The Cogenly look, part 1: design tokens and Tailwind theme keys.
+   Imported from index.css after upstream's default `:root` and `[data-app-sidebar]` blocks and
+   before the named-theme mapping (`html[data-theme-id]:not([data-theme-id=""])`), which still
+   outranks everything here, so a selected theme keeps its own palette. Upstream's blocks stay
+   untouched in index.css; this file only overrides them. */
+
+/* The sidebar's two layouts (useIsMobile, SHEET_LAYOUT_MEDIA_QUERY): a narrow
+   touch window gets the sheet; any window with a mouse or trackpad, however
+   narrow, keeps the nav rail and the list column. Exact complements. */
+@custom-variant desktop-layout {
+  @media (width >= 768px), (pointer: fine) {
+    @slot;
+  }
+}
+@custom-variant sheet-layout {
+  @media (width < 768px) and (not (pointer: fine)) {
+    @slot;
+  }
+}
+
+/* Settings → Appearance → Font size scales every rem-sized surface. */
+:root[data-font-size="small"] {
+  font-size: 15px;
+}
+:root[data-font-size="large"] {
+  font-size: 17px;
+}
+
+:root {
+  font-size: 16px;
+  /* No -webkit-font-smoothing here: Settings → Appearance → Font smoothing (appearanceFonts.ts)
+     sets it inline and defaults to Cogenly's antialiased. */
+  --font-size-prompt: 14px;
+  --font-size-code: 13px;
+  --diffs-font-size: 13px;
+  --app-scrollbar-width: 6px;
+  /* Length of a scroll container's edge fade (scroll-fade utilities). */
+  --scroll-fade-size: 2rem;
+  --appearance-contrast-base: 100%;
+  --appearance-contrast-boost: 0%;
+  --appearance-contrast-border-boost: 0%;
+  --appearance-contrast-target: black;
+  --app-scrollbar-thumb: rgb(217 217 217);
+  --app-scrollbar-thumb-hover: rgb(191 191 191);
+  /*
+   * Compact UI geometry. Keep these values semantic so sidebar, palette,
+   * tooltip, and toolbar controls cannot quietly drift apart.
+   */
+  --control-radius: 0.5rem;
+  /*
+   * The radius steps down with control height, about a fifth of it, so small
+   * controls never read as pills: 28px controls and chips 6px, 24px 5px,
+   * 20px and below 4px. Cards, dialogs and the composer keep --radius-*.
+   */
+  --control-radius-sm: 0.375rem;
+  --control-radius-xs: 0.3125rem;
+  --control-radius-2xs: 0.25rem;
+  /* 12px rhythm: window edge to rail icons, icons to cards, cards to dock. */
+  --sidebar-content-inset: 0.75rem;
+  --sidebar-control-gap: 0.5rem;
+  --sidebar-icon-color: color-mix(
+    in srgb,
+    var(--contrast-sidebar-muted-foreground) 60%,
+    var(--sidebar)
+  );
+  --sidebar-row-content-inset: 0.875rem;
+  /*
+   * The sidebar lists' rhythm (SidebarList.tsx): rows sit 4px apart, cards
+   * 8px, and a group heading that follows other items gets 8px more above it,
+   * so a heading sits nearer its own items than the group before.
+   */
+  --sidebar-row-gap: 0.25rem;
+  --sidebar-card-gap: 0.5rem;
+  /* Each card's item carries half the gap above and below it. */
+  --sidebar-card-item-padding: calc(var(--sidebar-card-gap) / 2);
+  --sidebar-group-gap: 0.5rem;
+  --command-shell-inset: 0.5rem;
+  --command-content-inset: 1rem;
+  --floating-content-inset: 0.75rem;
+  /*
+   * App layer order: docked sheets, hover cards anchored in page content, the
+   * floating browser preview, then dialogs, toasts and popovers (50 and up).
+   */
+  --z-sheet: 46;
+  --z-content-overlay: 47;
+  --z-floating-preview: 48;
+  --desktop-window-right-resize-inset: 0px;
+  --workspace-topbar-height: 52px;
+  --workspace-controls-top: 0px;
+  --workspace-controls-left: calc(env(safe-area-inset-left) + 0.75rem);
+  --workspace-controls-right: calc(env(safe-area-inset-right) + 0.75rem);
+  --workspace-native-controls-inset: 0px;
+  --workspace-titlebar-control-size: 1.75rem;
+  --workspace-titlebar-control-gap: 0.75rem;
+  /* The back/forward pair after the sidebar toggle (NavigationHistoryControls):
+     a leading gap, two controls and the gap between them. Hidden in the sheet layout. */
+  --workspace-titlebar-history-width: 0px;
+  --workspace-titlebar-scroll-fade-height: 1.5rem;
+  /* Top-anchored toasts sit this far below the window's top edge. */
+  --toast-top-offset: 0.75rem;
+  /* Motion durations, tuned toward Apple's feel. fast: hover, press and color
+     feedback. base: selection, status swaps, popovers and toasts. panel: the
+     sidebar, right panel and bottom drawer opening and closing (see panelFlip).
+     slow: sheets and other large spatial moves. Pair them with ease-standard
+     (panel with ease-panel);
+     reduced motion zeroes the transitions that use them. */
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 220ms;
+  /* Deliberately past the 150-220ms guideline (AGENTS.md, Motion): a panel
+     slide moves a large area (the sidebar, the right panel, the bottom drawer
+     and the content beside them) and needs room to breathe. Pair it with
+     ease-panel. Mirrored by PANEL_ANIMATION_DURATION_MS in panelAnimations.ts,
+     which the scripted panel motion reads; change both together. */
+  --motion-duration-panel: 300ms;
+  --motion-duration-slow: 400ms;
+  /* The mode switch crossfade (modeSwitchMotion.ts). */
+  --motion-duration-mode-switch: 150ms;
+  /* ease-standard for inline transitions and scripts (the theme token is
+     inlined into utilities, so it has no runtime variable). */
+  --motion-ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The main content column every main-area page shares (PageContent, the
+     chat lane, agents): the composer lands at 853px. --content-wide-max-width
+     is PageContent's `wide` variant for dashboards and tables. */
+  --content-max-width: 53.8125rem;
+  --content-wide-max-width: 72rem;
+  /* The column's side gutter, as a share of its containing block's width so
+     pages need no measuring: mirrors resolveChatLaneGutter (chatCanvasLayout),
+     which ChatCanvas measures for the chat lane. 12px up to about 610px, 48px
+     from 880px. Use only in inline paddings, margins and widths, where %
+     resolves against the containing block's width. */
+  --content-gutter: clamp(12px, 13.3333% - 69.3333px, 48px);
+  /* The chat's lane follows the column unless the Chat width setting widens
+     it (data-chat-width below). */
+  --chat-content-max-width: var(--content-max-width);
+  /* Transcript text sits this far inside the lane; the composer and user
+     bubbles share the inset so the column has one left and right edge. */
+  --chat-content-inset: 0.25rem;
+  --thread-details-panel-width: 20.25rem;
+  /* The prompt on phones: iOS zooms into any input under 16px on focus. */
+  --font-size-prompt-touch: max(var(--font-size-prompt, 1rem), 16px);
+  /* Horizontal gutter shared by the page header and the chat column, clear of
+     the device's safe area. */
+  --workspace-gutter: 0.75rem;
+  --workspace-gutter-start: calc(env(safe-area-inset-left) + var(--workspace-gutter));
+  --workspace-gutter-end: calc(env(safe-area-inset-right) + var(--workspace-gutter));
+
+  @variant sm {
+    --workspace-gutter: 1.25rem;
+  }
+
+  @variant desktop-layout {
+    --workspace-titlebar-history-width: calc(2 * var(--workspace-titlebar-control-size) + 0.5rem);
+  }
+
+  @variant dark {
+    --appearance-contrast-target: white;
+    --app-scrollbar-thumb: rgb(255 255 255 / 8%);
+    --app-scrollbar-thumb-hover: rgb(255 255 255 / 12%);
+  }
+}
+
+/* The desktop app paints window controls into the top strip: the macOS
+   traffic lights, centred in the 52px topbar, end 33px down; Windows and Linux
+   draw a 40px caption strip. Toasts sit just under them. */
+.electron {
+  --toast-top-offset: 2.5rem;
+}
+
+/* Theme keys. A later `@theme` wins key by key, so these replace upstream's values and add
+   Cogenly's; upstream's own keys (boat, guest, stash and step animations) stay. */
+@theme {
+  /* Inter, self-hosted (@fontsource-variable/inter), ahead of the system stack. */
+  --font-sans:
+    "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  /* The ember of the Cogenly mark (assets/brand/cogenly-mark.svg). */
+  --color-brand-ember-from: #ff7b3a;
+  --color-brand-ember-to: #e63e22;
+}
+
+@theme inline {
+  /* Two steps below Tailwind's text-xs (12px) for dense UI: metadata rows,
+     badges, counters, keyboard hints and diagnostics tables. 2xs is 11px,
+     3xs is 10px. Provider icon overlays use 4xs (8px) and 5xs (7px) to fit
+     their smaller badges. Registered with tailwind-merge in
+     lib/utils.ts so cn() treats them as font sizes, not colours. */
+  --text-card: 0.9375rem;
+  /* Menu and context-menu rows on desktop: 13px on an 18px line. */
+  --text-menu: 0.8125rem;
+  --text-menu--line-height: calc(1.125 / 0.8125);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: calc(1 / 0.6875);
+  --text-3xs: 0.625rem;
+  --text-3xs--line-height: calc(0.875 / 0.625);
+  --text-4xs: 0.5rem;
+  --text-4xs--line-height: 1;
+  --text-5xs: 0.4375rem;
+  --text-5xs--line-height: 1;
+  /* Motion. standard is the app's default curve: the iOS sheet curve, a close
+     match for a critically damped spring (quick to respond, a long soft
+     settle, no bounce), so moves and state changes glide rather than snap.
+     ease-out and every bare transition-* utility use it too; durations live in
+     --motion-duration-* (:root). drawer is the same curve, named for surfaces
+     that slide or pop in (composer context, pills). */
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-duration: 150ms;
+  --inset-shadow-control-highlight: 0 1px rgb(255 255 255 / 16%);
+  --inset-shadow-control-pressed: 0 1px rgb(0 0 0 / 8%);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Overlays (popup-motion, dialogs, sheets) enter on drawer and leave on
+     popup-exit, a quicker, simpler ease-in-out. */
+  --ease-popup-exit: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Panel open and close (with --motion-duration-panel): a plain deceleration
+     that is fastest on its first frame and never speeds up. standard peaks
+     mid-way at about four times its average speed, which over a 500px panel
+     shoves the content beside it; this one peaks near twice the average.
+     PANEL_MOTION_EASING in lib/panelFlip.ts mirrors it for scripted motion. */
+  --ease-panel: cubic-bezier(0.25, 0.55, 0.3, 1);
+  /* Messaging motion: a critically damped spring for bubbles that travel
+     (a sent text rising out of the composer, a reply growing out of the typing
+     bubble). Quick to leave, no overshoot, a soft settle; pair with ~300ms. */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The composer's elevation: a soft drop pulled in under the surface, shared
+     by the composer, its context strip and attached banners. */
+  --shadow-composer: 0 12px 28px -18px rgb(0 0 0 / 40%);
+  --shadow-composer-dark: 0 14px 32px -18px rgb(0 0 0 / 75%);
+  /* Dark-mode shade where an attached surface meets the composer: 10px of
+     shadow fading away from the seam. Inline, so the offsets resolve on the
+     element. below: the tray under the composer, whose box starts at the
+     card's bottom edge (faint white fill). above: an attached banner over it
+     (its tint on top). */
+  --background-image-composer-seam-below:
+    linear-gradient(to bottom, rgb(0 0 0 / 18%), transparent 10px),
+    linear-gradient(rgb(255 255 255 / 1%), rgb(255 255 255 / 1%));
+  --background-image-composer-seam-above:
+    linear-gradient(var(--chat-composer-attached-tint), var(--chat-composer-attached-tint)),
+    linear-gradient(
+      to top,
+      transparent 0 var(--chat-composer-attachment-overlap),
+      rgb(0 0 0 / 18%) var(--chat-composer-attachment-overlap),
+      transparent calc(var(--chat-composer-attachment-overlap) + 10px)
+    );
+  --color-zinc-25: oklch(99.2% 0 0);
+  --animate-skeleton: skeleton 2.4s infinite;
+  /* Duty-cycled indicator animations: long holds with stepped ramps, so the
+     compositor updates discrete frames instead of every vsync. */
+  --animate-status-pulse: status-pulse 2s infinite;
+  /* One burst, then held invisible: nothing keeps repainting after it. */
+  --animate-status-ping: status-ping 2s forwards;
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-error-foreground: var(--error-foreground);
+  --color-tool-error-icon: var(--tool-error-icon);
+  --color-error: var(--error);
+  --color-error-surface: var(--error-surface);
+  --color-update-foreground: var(--update-foreground);
+  --color-update: var(--update);
+  --color-update-surface: var(--update-surface);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  /* The brand orange as a colour utility, for the few deliberate uses. */
+  --color-brand-accent: var(--brand-accent-fill);
+  --color-brand-accent-foreground: var(--brand-accent-fill-foreground);
+  --color-brand-accent-tint: var(--brand-accent-tint);
+  /* The brand button's gradient (components/ui/button, variant "brand"). */
+  --color-brand-cta-top: var(--brand-accent-cta-top);
+  --color-brand-cta-bottom: var(--brand-accent-cta-bottom);
+  --color-brand-cta-top-hover: var(--brand-accent-cta-top-hover);
+  --color-brand-cta-bottom-hover: var(--brand-accent-cta-bottom-hover);
+  --color-primary-hover: var(--primary-hover);
+  --color-send-idle: #595c5d;
+  --color-send-idle-foreground: #121516;
+  --color-diff-addition: var(--diff-addition);
+  --color-diff-deletion: var(--diff-deletion);
+  --color-diff-addition-foreground: var(--diff-addition-foreground);
+  --color-diff-deletion-foreground: var(--diff-deletion-foreground);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--contrast-input);
+  --color-border: var(--contrast-border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--contrast-accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--contrast-muted-foreground);
+  --color-muted: var(--muted);
+  --color-placeholder: var(--contrast-placeholder);
+  --color-secondary-label: var(--contrast-secondary-label);
+  --color-icon-muted: var(--contrast-icon-muted);
+  --color-secondary-foreground: var(--contrast-secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--contrast-popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--contrast-card-foreground);
+  --color-card: var(--card);
+  --color-code: var(--code-background);
+  --color-code-foreground: var(--code-foreground);
+  --color-foreground: var(--contrast-foreground);
+  --color-background: var(--background);
+  --color-surface-raised: var(--surface-raised);
+  --color-message: var(--message-surface);
+  --color-message-foreground: var(--contrast-message-foreground);
+  --color-message-action: var(--message-action);
+  --color-message-action-foreground: var(--message-action-foreground);
+  --color-message-action-hover: var(--message-action-hover);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--contrast-sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--contrast-sidebar-muted-foreground);
+  --color-sidebar-control-surface: var(--sidebar-control-surface);
+  --color-sidebar-row-hover: var(--sidebar-row-hover);
+  --color-nav-rail: var(--nav-rail);
+  --color-sidebar-row-active: var(--sidebar-row-active);
+  --color-sidebar-row-selected: var(--sidebar-row-selected);
+  /* Prefer the state-hover / state-selected utilities; these are for the
+     rare fill-only case (drop targets, group-has hovers). */
+  --color-state-hover: var(--state-hover-fill);
+  --color-state-selected: var(--state-selected-fill);
+  --color-sidebar-border: var(--contrast-sidebar-border);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  /* The larger steps sit close together, as in the reference design: cards
+     and rail buttons 8px, panels 11px, bubbles 12px, the composer 16px. */
+  --radius-xl: calc(var(--radius) + 3px);
+  --radius-rail: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 8px);
+  /* Square, icon-like tiles (rail buttons, the send button, avatars, repo
+     badges) round like the app icon: a circular corner at 28/128 of the
+     tile's width. A percentage so every size keeps the icon's proportion. */
+  --radius-tile: 21.875%;
+  /* Inline context chips size in em to scale with the text they sit in, so
+     their corners do too: about 4px on the chip, half that on a thumbnail or
+     action nested inside it. */
+  --radius-chip: 0.3em;
+  --radius-chip-inner: 0.15em;
+}
+
+/* The in-progress shimmer: one soft band sweeping across live text. Every
+   variant shares this band profile and timing so they read as one effect.
+   The band is a few letters wide and peaks near foreground, so the letters
+   under it read lit while the rest of the label stays muted. */
+:root {
+  --shimmer-band: 4.5rem;
+  --shimmer-duration: 2.2s;
+  --shimmer-ease: cubic-bezier(0.4, 0.15, 0.6, 0.85);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: var(--color-zinc-25);
+  --app-chrome-background: var(--background);
+  --toolbar-background: var(--app-chrome-background);
+  --toolbar-foreground: var(--foreground);
+  --toolbar-border: var(--border);
+  --toolbar-control: var(--popover);
+  --toolbar-control-foreground: var(--foreground);
+  --toolbar-control-hover: var(--accent);
+  --surface-raised: color-mix(in srgb, var(--card) 20%, transparent);
+  /* Raised surface tokens (surface-raised*, defined with the utilities). Light
+     surfaces are already white, so the bevel comes from a darker bottom edge
+     and a soft shadow rather than a white highlight. */
+  --surface-raised-sheen-top: rgb(255 255 255 / 0%);
+  --surface-raised-sheen-bottom: rgb(0 0 0 / 1.5%);
+  --surface-raised-edge-top: rgb(0 0 0 / 6%);
+  --surface-raised-edge-side: rgb(0 0 0 / 8%);
+  --surface-raised-edge-bottom: rgb(0 0 0 / 11%);
+  --surface-raised-highlight: rgb(255 255 255 / 70%);
+  --surface-raised-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 14px -6px rgb(0 0 0 / 8%);
+  --surface-raised-shadow-floating: 0 1px 2px rgb(0 0 0 / 5%), 0 16px 40px -18px rgb(0 0 0 / 30%);
+  /* The collapsed list column floating out over the page (ListColumnPeek): the
+     floating surface's shade, cast sideways onto the content beside it, as the
+     bottom drawer's falls upward. */
+  --sidebar-peek-shadow: 1px 0 2px rgb(0 0 0 / 5%), 12px 0 32px -14px rgb(0 0 0 / 22%);
+  /* State tokens (state-hover / state-selected). Translucent so they read on
+     any surface; [data-app-sidebar] swaps the fills for the sidebar row
+     tokens so themes keep driving navigation. */
+  --state-hover-fill: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --state-hover-sheen-top: transparent;
+  --state-hover-sheen-bottom: transparent;
+  --state-hover-highlight: transparent;
+  --state-hover-foreground: var(--contrast-foreground);
+  --state-selected-fill: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+  /* A selected popup row under the keyboard highlight or pointer. */
+  --state-selected-highlighted-fill: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --state-selected-sheen-top: transparent;
+  --state-selected-sheen-bottom: transparent;
+  --state-selected-highlight: transparent;
+  --state-selected-shadow: 0 0 #0000;
+  --state-selected-foreground: var(--contrast-foreground);
+  --foreground: var(--color-zinc-800);
+  --card: var(--color-white);
+  --card-foreground: var(--color-zinc-800);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-zinc-800);
+  /* The brand accent ramp (--brand-accent-*) lives with the accent presets
+     below ("Settings → Appearance → Accent color"). */
+  --brand-accent-fill-foreground: var(--color-white);
+  /* Everything else that used to be the accent (primary buttons, focus rings,
+     checks, switches, sliders, progress, badges, links, text selection) is
+     neutral: near-black on white here, near-white on dark below. */
+  --primary: #141416;
+  --primary-hover: #2b2b2f;
+  --primary-foreground: var(--color-white);
+  --selection-surface: color-mix(in srgb, var(--foreground) 18%, transparent);
+  --secondary: var(--color-zinc-50);
+  --secondary-foreground: var(--color-zinc-800);
+  --muted: var(--color-zinc-50);
+  --muted-foreground: var(--color-zinc-500);
+  --placeholder: var(--muted-foreground);
+  --secondary-label: var(--muted-foreground);
+  --icon-muted: var(--muted-foreground);
+  --message-surface: var(--accent);
+  --message-foreground: var(--foreground);
+  --message-action: var(--primary);
+  --message-action-foreground: var(--primary-foreground);
+  --message-action-hover: color-mix(in srgb, var(--primary) 90%, var(--background));
+  --accent: var(--color-zinc-100);
+  --accent-foreground: var(--color-zinc-900);
+  --error: var(--color-red-500);
+  --error-foreground: var(--color-red-700);
+  --tool-error-icon: var(--error);
+  --error-surface: color-mix(in srgb, var(--error) 8%, transparent);
+  --destructive: var(--error);
+  --border: var(--color-zinc-200);
+  --input: var(--color-zinc-300);
+  /* Focus rings are the foreground at moderate alpha, visible on any surface:
+     55% of zinc-800 reads at 4.3:1 on white; dark uses 45% of its near-white
+     foreground, 4.2:1 on the canvas. */
+  --ring: color-mix(in srgb, var(--foreground) 55%, transparent);
+  --destructive-foreground: var(--error-foreground);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-700);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-700);
+  --warning-surface: color-mix(in srgb, var(--warning) 8%, transparent);
+  --update: var(--primary);
+  --update-foreground: var(--primary);
+  --update-surface: color-mix(in srgb, var(--primary) 12%, transparent);
+  /* Keep every sidebar primitive on the same light surface hierarchy, including
+     portaled mobile sheets and settings navigation outside the app sidebar. */
+  --sidebar: var(--color-zinc-50);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-muted-foreground: var(--muted-foreground);
+  --sidebar-control-surface: var(--color-zinc-100);
+  --sidebar-row-hover: var(--color-zinc-25);
+  --sidebar-row-active: var(--color-white);
+  --sidebar-row-selected: var(--color-white);
+  --sidebar-border: var(--border);
+  --code-background: color-mix(in srgb, var(--card) 90%, var(--background));
+  --code-foreground: var(--foreground);
+  --terminal-background: var(--background);
+  --terminal-foreground: var(--foreground);
+  --terminal-cursor: rgb(38 56 78);
+  --terminal-selection-background: rgb(37 63 99 / 20%);
+
+  @variant dark {
+    color-scheme: dark;
+    /* Keep controls and floating surfaces close to the neutral-black canvas.
+       Borders and hover states provide separation without milky gray fills. */
+    /* Sampled from the reference window: one slightly cool near-black canvas
+       (13,13,15), with surfaces stepping up from it in cool greys whose blue
+       channel sits a few levels above red. */
+    --background: #0d0d0f;
+    /* The details card: (22,24,27) under its header rows, (19,21,24) at the
+       bottom, once the sheen below is added. */
+    --surface-raised: #121417;
+    /* The composer fill, measured at (18,21,22). */
+    --composer-surface: #121516;
+    /* The changed-files card sits at (19,21,24), as in the reference. */
+    --changed-files-surface: #131518;
+    --surface-raised-sheen-top: rgb(255 255 255 / 2%);
+    --surface-raised-sheen-bottom: rgb(255 255 255 / 0%);
+    /* Floating cards (details card, popovers) get a soft edge about nine
+       levels over their fill, as in the reference. */
+    /* Measured against the reference's details card: the border sits over
+       the canvas, lit along the sides and softer at the bottom, where the
+       drop shadow takes over. The top's brightness comes from the inset
+       highlight just inside it. */
+    --surface-raised-edge-top: rgb(255 255 255 / 4%);
+    --surface-raised-edge-side: rgb(255 255 255 / 8%);
+    --surface-raised-edge-bottom: rgb(255 255 255 / 5%);
+    /* Inputs and in-page surfaces (search box, composer, bubbles, cards) rest
+       on one faint hairline; corner-glow lights its top-left part. */
+    --surface-edge: rgb(255 255 255 / 2.2%);
+    /* Measured on the reference's selected card: the rim is about +17 at the
+       top-left corner and still +5 at the top-right; the wash under it is a
+       blue light, (27,33,51) at the corner over a (25,27,30) fill. */
+    --corner-glow: 7%;
+    --corner-glow-top: 2.8%;
+    --corner-wash: 8%;
+    /* Every in-page surface in the reference also drops a one-to-two pixel
+       shade onto the canvas below it. */
+    --surface-halo: 0 1px 2px rgb(0 0 0 / 30%);
+    --surface-raised-highlight: rgb(255 255 255 / 3%);
+    --surface-raised-shadow:
+      0 -1px 4px rgb(255 255 255 / 2.5%), 0 1px 2px rgb(0 0 0 / 35%),
+      0 10px 28px -14px rgb(0 0 0 / 70%);
+    /* The reference's details card drops about four rows of shade. */
+    --surface-raised-shadow-floating:
+      0 1px 2px rgb(0 0 0 / 30%), 0 10px 24px -14px rgb(0 0 0 / 60%);
+    --sidebar-peek-shadow: 1px 0 2px rgb(0 0 0 / 30%), 12px 0 32px -12px rgb(0 0 0 / 70%);
+    /* Dark states are flat: a selected, pressed or open surface is one fill
+       step brighter, and nothing else. No hairline edge, sheen, lit top edge
+       or drop shadow; those stay on floating surfaces (popovers, the details
+       card). */
+    --state-hover-fill: rgb(255 255 255 / 3.5%);
+    --state-hover-sheen-top: transparent;
+    --state-hover-sheen-bottom: transparent;
+    --state-hover-highlight: transparent;
+    --state-selected-fill: rgb(255 255 255 / 7%);
+    --state-selected-highlighted-fill: rgb(255 255 255 / 11%);
+    --state-selected-sheen-top: transparent;
+    --state-selected-sheen-bottom: transparent;
+    --state-selected-highlight: transparent;
+    --state-selected-shadow: 0 0 #0000;
+    /* Reference text tones: titles and bubbles (242,244,247), muted labels,
+       timestamps and composer controls (125,127,132). Muted sits at the AA
+       floor: 4.85:1 on the canvas, 4.58:1 on the composer, 4.44:1 on cards,
+       so it cannot go darker without failing on card surfaces. */
+    --foreground: #f2f4f7;
+    --card: #16181b;
+    --card-foreground: #f2f4f7;
+    --popover: #16181b;
+    --popover-foreground: #f2f4f7;
+    --brand-accent-fill-foreground: var(--color-white);
+    /* Neutral primary: the foreground white with the canvas as its text
+       (17:1), a step dimmer on hover. */
+    --primary: #f2f4f7;
+    --primary-hover: #d9dbe0;
+    --primary-foreground: #0d0d0f;
+    --ring: color-mix(in srgb, var(--foreground) 45%, transparent);
+    --selection-surface: color-mix(in srgb, var(--foreground) 24%, transparent);
+    --secondary: --alpha(var(--color-white) / 3%);
+    --secondary-foreground: var(--color-neutral-100);
+    --muted: --alpha(var(--color-white) / 3%);
+    --muted-foreground: #7d7f84;
+    /* Placeholders match muted rather than sitting a step above it, so hint
+       text reads clearly as secondary to what the user typed. Still 4.85:1 on
+       the canvas; the composer draws it at 75% for a quieter hint. */
+    --placeholder: var(--muted-foreground);
+    /* Inline code chips in the transcript sit on a (30,32,35) fill. */
+    --inline-code-surface: #1e2023;
+    --accent: --alpha(var(--color-white) / 4%);
+    /* User bubbles sit at (19,21,24), like the reference cards. */
+    --message-surface: #131518;
+    --accent-foreground: var(--color-neutral-100);
+    --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
+    --error-foreground: var(--color-red-400);
+    --tool-error-icon: #fca5a5;
+    --error-surface: color-mix(in srgb, var(--error) 16%, transparent);
+    --border: --alpha(var(--color-white) / 6%);
+    --input: --alpha(var(--color-white) / 8%);
+    --info-foreground: var(--color-blue-400);
+    --success-foreground: var(--color-emerald-400);
+    --warning-foreground: var(--color-amber-400);
+    --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
+    --update-foreground: var(--primary);
+    --update-surface: color-mix(in srgb, var(--primary) 12%, transparent);
+    --sidebar: var(--card);
+    --sidebar-control-surface: var(--muted);
+    --sidebar-row-hover: var(--accent);
+    --sidebar-row-active: var(--accent);
+    --sidebar-row-selected: var(--muted);
+    --terminal-cursor: rgb(180 203 255);
+    --terminal-selection-background: rgb(180 203 255 / 25%);
+  }
+}
+
+/* Keep both sidebar implementations (default and legacy) on the same quiet
+   zinc hierarchy: zinc-50 navigation, zinc-25 hover, and white selected/raised
+   surfaces. */
+[data-app-sidebar] {
+  --background: var(--color-zinc-25);
+  --foreground: var(--color-zinc-800);
+  --card: var(--color-white);
+  --card-foreground: var(--color-zinc-800);
+  --accent: var(--color-zinc-100);
+  --accent-foreground: var(--color-zinc-900);
+  --muted: var(--color-zinc-50);
+  --muted-foreground: var(--color-zinc-500);
+  --border: var(--color-zinc-200);
+  --input: var(--color-zinc-300);
+  --sidebar: var(--color-zinc-50);
+  --sidebar-foreground: var(--color-zinc-800);
+  --sidebar-muted-foreground: var(--color-zinc-500);
+  --sidebar-control-surface: var(--color-zinc-100);
+  --sidebar-row-hover: var(--color-zinc-25);
+  --sidebar-row-active: var(--color-white);
+  --sidebar-row-selected: var(--color-white);
+  --sidebar-border: var(--color-zinc-200);
+  /* The icon rail sits a step below the list so the two read as separate columns. */
+  --nav-rail: var(--color-zinc-100);
+  --nav-rail-muted: var(--sidebar-muted-foreground);
+  --sidebar-input-surface: var(--sidebar-card);
+  --sidebar-shelf-bar: var(--color-zinc-100);
+  --sidebar-shelf-selected: var(--color-white);
+  --nav-rail-selected: var(--sidebar-row-active);
+  /* Light navigation selects with a white raised pill on the zinc-50 list. */
+  --state-hover-fill: var(--sidebar-row-hover);
+  --state-selected-fill: var(--sidebar-row-active);
+  --state-selected-highlight: transparent;
+  --state-selected-shadow: 0 0 #0000;
+  --state-hover-foreground: var(--contrast-sidebar-foreground);
+  --state-selected-foreground: var(--contrast-sidebar-foreground);
+
+  @variant dark {
+    /* Every value here is sampled from the reference sidebar (RGB in
+       comments). The palette is slightly cool: blue a few levels above red. */
+    --background: #0d0d0f;
+    --foreground: #f2f4f7;
+    --card: #0d0d0f;
+    --card-foreground: var(--foreground);
+    --accent: #191b1e;
+    --accent-foreground: #f7f9ff;
+    --muted: #0b0b0d;
+    --muted-foreground: #7d7f84;
+    --border: rgb(255 255 255 / 8%);
+    --input: rgb(255 255 255 / 18%);
+    /* Seamless shell: rail, list and main pane share one surface with no
+       dividers. Rows are cards; selection is one fill step up plus a hairline. */
+    --sidebar: #0d0d0f;
+    --nav-rail: #0d0d0f;
+    /* Rail icons at rest (139,141,144); the active button (19,21,24). */
+    --nav-rail-muted: #8b8d90;
+    --nav-rail-selected: #131518;
+    /* The count bar is a track a shade below the canvas (9,12,13); its
+       selected segment (29,31,34); segment labels at rest (157,157,163). */
+    --sidebar-shelf-bar: #090c0d;
+    --sidebar-shelf-selected: #1d1f22;
+    --sidebar-shelf-muted: #9d9da3;
+    --sidebar-foreground: var(--foreground);
+    --sidebar-muted-foreground: var(--muted-foreground);
+    /* Repository headings (150,152,155). */
+    --sidebar-heading-foreground: #96989b;
+    --sidebar-control-surface: rgb(255 255 255 / 3.5%);
+    /* Cards at rest (16,19,20), flat with no rim. */
+    --sidebar-card: #101314;
+    /* The search box (19,21,24); its placeholder (158,162,166) and icons (86,88,93). */
+    --sidebar-input-surface: #131518;
+    --sidebar-input-placeholder: #9ea2a6;
+    --sidebar-icon-color: #56585d;
+    --sidebar-row-hover: #141718;
+    /* The selected card's base fill (25,27,30); corner-glow adds the wash. */
+    --sidebar-row-active: #191b1e;
+    --sidebar-row-selected: var(--sidebar-row-active);
+    --sidebar-border: var(--border);
+    /* Upstream dims row metadata to a fixed grey here; Cogenly's follows muted. */
+    --secondary-label: var(--muted-foreground);
+    /* Lit from above, as in the reference: a faint top and side edge, a soft
+       glow just above the card and a short dark shadow under it, with no
+       bright line along the bottom. */
+    --state-selected-highlight: transparent;
+    /* The rim comes from corner-glow; this is only the short dark shadow
+       under the card: two rows about two levels below the canvas. */
+    --state-selected-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  }
+}
+
+[data-app-sidebar][data-nav-rail] {
+  --sidebar-muted-foreground: var(--nav-rail-muted);
+  --state-selected-fill: var(--nav-rail-selected);
+}
+
+/* Accent colour (data-accent on <html>; `data-accent-preview` scopes the same ramp to one
+   element). Orange is the hand-tuned brand ramp and the default; every other preset sets one base
+   per theme and derives the ramp, so send buttons, CTAs and highlights follow it. Nothing in this
+   app sets data-accent yet, so orange always applies.
+
+   Orange, the brand from the logo (--color-brand-ember-*), used sparingly. Light: a burnt orange
+   that keeps white text at 4.7:1. Dark: the brand orange itself; text-bearing brand buttons start
+   a step deeper so a semibold white label holds 3.2:1 at the top, and hover lifts to the pure
+   ramp. */
+:root,
+[data-accent-preview="orange"] {
+  --brand-accent-fill: #c94a14;
+  --brand-accent-fill-hover: #b8420f;
+  --brand-accent-fill-deep: #b03d10;
+  --brand-accent-tint: color-mix(in srgb, var(--brand-accent-fill) 12%, transparent);
+  --brand-accent-cta-top: var(--brand-accent-fill);
+  --brand-accent-cta-bottom: var(--brand-accent-fill-deep);
+  --brand-accent-cta-top-hover: #d9511a;
+  --brand-accent-cta-bottom-hover: var(--brand-accent-fill);
+
+  @variant dark {
+    --brand-accent-fill: #ff7b3a;
+    --brand-accent-fill-hover: #ff8a4c;
+    --brand-accent-fill-deep: #e63e22;
+    --brand-accent-tint: color-mix(in srgb, var(--brand-accent-fill) 14%, transparent);
+    --brand-accent-cta-top: #f2652a;
+    --brand-accent-cta-bottom: var(--brand-accent-fill-deep);
+    --brand-accent-cta-top-hover: var(--brand-accent-fill);
+    --brand-accent-cta-bottom-hover: #f0472d;
+  }
+}
+:root[data-accent="blue"],
+[data-accent-preview="blue"] {
+  --accent-preset: #2563eb;
+
+  @variant dark {
+    --accent-preset: #4c8dff;
+  }
+}
+:root[data-accent="violet"],
+[data-accent-preview="violet"] {
+  --accent-preset: #7c3aed;
+
+  @variant dark {
+    --accent-preset: #9d6bff;
+  }
+}
+:root[data-accent="green"],
+[data-accent-preview="green"] {
+  --accent-preset: #15803d;
+
+  @variant dark {
+    --accent-preset: #2fb565;
+  }
+}
+:root[data-accent="pink"],
+[data-accent-preview="pink"] {
+  --accent-preset: #db2777;
+
+  @variant dark {
+    --accent-preset: #f0559a;
+  }
+}
+:root[data-accent="teal"],
+[data-accent-preview="teal"] {
+  --accent-preset: #0f766e;
+
+  @variant dark {
+    --accent-preset: #1fb3a5;
+  }
+}
+:root[data-accent="amber"],
+[data-accent-preview="amber"] {
+  --accent-preset: #b45309;
+
+  @variant dark {
+    --accent-preset: #e8930c;
+  }
+}
+:root[data-accent="red"],
+[data-accent-preview="red"] {
+  --accent-preset: #c42b2b;
+
+  @variant dark {
+    --accent-preset: #f04a4a;
+  }
+}
+:root[data-accent]:not([data-accent="orange"]),
+[data-accent-preview]:not([data-accent-preview="orange"]) {
+  --brand-accent-fill: var(--accent-preset);
+  --brand-accent-fill-hover: color-mix(in oklab, var(--accent-preset) 88%, white);
+  --brand-accent-fill-deep: color-mix(in oklab, var(--accent-preset) 84%, black);
+  --brand-accent-tint: color-mix(in srgb, var(--accent-preset) 13%, transparent);
+  --brand-accent-cta-top: var(--accent-preset);
+  --brand-accent-cta-bottom: var(--brand-accent-fill-deep);
+  --brand-accent-cta-top-hover: var(--brand-accent-fill-hover);
+  --brand-accent-cta-bottom-hover: var(--accent-preset);
+}
+
+/* Transcript and composer text, as in the reference: 15px on a 26px line (applied in
+   markdown.css). */
+:root {
+  --chat-text-size: 0.9375rem;
+  --chat-line-height: 1.625rem;
+}

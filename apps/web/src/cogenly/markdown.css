@@ -1,0 +1,112 @@
+/* The Cogenly look, part 4: transcript and composer text. Imported at the end of index.css, after
+   upstream's chat markdown rules; each rule here matches the selector of the one it overrides. */
+
+/* 15px on a 26px line (--chat-text-size, tokens.css). Unlayered, so it outranks the text-sm the
+   components carry. */
+[data-timeline-root] .chat-markdown,
+.composer-tiptap {
+  font-size: var(--chat-text-size);
+  line-height: var(--chat-line-height);
+}
+
+/* File links and context chips own their color and focus ring. Every other link uses the app's
+   one link style, in place of upstream's dotted hover underline. */
+.chat-markdown a:not(.chat-markdown-file-link, :has([data-slot="context-chip-label"])) {
+  @apply link;
+}
+
+.chat-markdown
+  a:not(
+    .chat-markdown-file-link,
+    :has([data-slot="context-chip-label"]),
+    [data-markdown-image-link]
+  ):hover,
+.chat-markdown
+  a:not(
+    .chat-markdown-file-link,
+    :has([data-slot="context-chip-label"]),
+    [data-markdown-image-link]
+  ):focus-visible {
+  background-image: none;
+}
+
+.chat-markdown a[data-markdown-image-link] {
+  text-decoration-line: none;
+}
+
+:is(.chat-markdown, .composer-tiptap) blockquote {
+  border-inline-start: 2px solid var(--contrast-border);
+  color: var(--contrast-muted-foreground);
+}
+
+/* A quote in the composer is text the user is still writing; muting it reads
+   as disabled in an input, so the border alone carries the quote. */
+.composer-tiptap blockquote {
+  color: var(--foreground);
+}
+
+/* Rules keep the border colour in dark too. */
+:is(.chat-markdown, .composer-tiptap) hr {
+  @variant dark {
+    border-color: var(--contrast-border);
+  }
+}
+
+/* Inline code is a bordered chip on its own fill, in sent messages as well. */
+.chat-markdown :not(pre) > code,
+.chat-markdown.user-message-markdown :not(pre) > code {
+  border: 1px solid var(--contrast-border);
+  border-radius: 0.375rem;
+  background: var(--inline-code-surface, var(--muted));
+  padding: 0.1rem 0.35rem;
+  color: var(--contrast-foreground);
+  font-size: 0.75rem;
+}
+
+.chat-markdown pre {
+  @apply scroll-fade-x;
+  border-radius: 0.75rem;
+}
+
+.chat-markdown pre::-webkit-scrollbar {
+  height: 7px;
+}
+
+/* Tables keep their columns' natural width and scroll, with compact cells that centre on the row;
+   the table's container (data-expanded) truncates cells to one line until it is expanded. */
+.chat-markdown table {
+  min-width: max-content;
+  font-size: 0.75rem;
+}
+
+.chat-markdown th,
+.chat-markdown td {
+  text-wrap: wrap;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.chat-markdown :is(th, td):first-child {
+  padding-inline-start: 0.75rem;
+}
+
+.chat-markdown :is(th, td):last-child {
+  padding-inline-end: 0.75rem;
+}
+
+.chat-markdown thead th {
+  white-space: nowrap;
+}
+
+.chat-markdown .chat-markdown-table-container[data-expanded="false"] th,
+.chat-markdown .chat-markdown-table-container[data-expanded="false"] td {
+  overflow: hidden;
+  max-width: 24rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-markdown .chat-markdown-table-container[data-expanded="true"] td {
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}

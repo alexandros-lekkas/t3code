@@ -1,0 +1,1103 @@
+/* The Cogenly look, part 2: utilities and the shell rules that go with them.
+   Imported at the end of index.css. Tailwind emits both bodies of a utility defined twice and
+   sorts them by property, not by source order, so a utility upstream also defines (the glass
+   surfaces, the live-activity shimmer) is overridden here from `&&`, which outranks upstream's
+   single class, or by pinning the variables upstream's body reads. */
+
+/* Solid surfaces. No backdrop blur anywhere in the app: floating surfaces are
+   opaque fills from the same tokens. */
+/* Leading title inset beside the nav rail with no list column. The vars are set
+   on a descendant of :root, so this must be a utility, not a root-level token. */
+@utility pl-list-column-hidden-title-inset {
+  padding-left: max(
+    var(--sidebar-content-inset),
+    calc(var(--workspace-titlebar-content-left) - var(--nav-rail-width))
+  );
+}
+
+/* A page without the list column keeps the column mounted, out of the layout,
+   so returning to a mode shows its list as it was, with no remount or slide. */
+[data-list-column-hidden] > [data-slot="sidebar"] {
+  display: none;
+}
+
+/* While a sidebar card is dragged to a new place, every surface shows the grab. */
+html[data-sidebar-sorting],
+html[data-sidebar-sorting] * {
+  cursor: grabbing !important;
+}
+
+/* The previous thread stays on screen while the next route's content is on its
+   way (a mode switch landing on "/", a route chunk still loading), and gives
+   way in the same frame that content commits. See ChatRouteLayout. */
+[data-retained-thread-view]:has(~ [data-chat-outlet] > *) {
+  display: none;
+}
+
+/* A mode switch is a pure crossfade of the window (modeSwitchMotion.ts): the
+   old frame fades out while the new one fades in, blended so that whatever is
+   the same in both stays still. Opacity only, nothing moves; no named element
+   morphs, and the fading frames never catch the pointer. */
+html[data-mode-switch-transition]::view-transition {
+  pointer-events: none;
+}
+
+html[data-mode-switch-transition]::view-transition-group(*) {
+  animation: none;
+}
+
+html[data-mode-switch-transition]::view-transition-old(*),
+html[data-mode-switch-transition]::view-transition-new(*) {
+  animation-duration: var(--motion-duration-mode-switch);
+  animation-timing-function: var(--motion-ease-standard);
+}
+
+/* The new screen's rows and labels mount inside the crossfade: their own
+   enter rise and fade would move them in the fading frame, so they appear in
+   place and the crossfade alone brings them in. */
+html[data-mode-switch-transition] :is(.swap-motion, .reveal-motion, .agent-morph) {
+  transition: none;
+}
+
+@utility surface-glass {
+  background: var(--background);
+  /* Upstream's body mixes its fill with this; pinned on the element, the fill is solid
+     whatever the glass setting puts on <html>. */
+  --glass-opacity: 100%;
+  && {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The one hyperlink look, for every inline link in the app: link-blue text with a solid
+   underline on hover and keyboard focus. Button's `link` variant and chat markdown use it. */
+@utility link {
+  color: var(--info-foreground);
+  text-decoration-line: none;
+  text-decoration-style: solid;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 3px;
+  transition-property: color, text-decoration-color;
+  transition-duration: 150ms;
+  &:hover,
+  &:focus-visible:not(:root[data-input-modality="pointer"] *) {
+    text-decoration-line: underline;
+  }
+}
+
+@utility alert-glass {
+  --alert-glass-tint: transparent;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--alert-glass-tint) 4%, transparent),
+      color-mix(in srgb, var(--alert-glass-tint) 4%, transparent)
+    ),
+    var(--background) !important;
+  /* Upstream's body mixes its fill with this; pinned on the element, the fill is solid
+     whatever the glass setting puts on <html>. */
+  --glass-opacity: 100%;
+  && {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  &[data-variant="error"] {
+    --alert-glass-tint: var(--destructive);
+  }
+
+  &[data-variant="info"] {
+    --alert-glass-tint: var(--info);
+  }
+
+  &[data-variant="success"] {
+    --alert-glass-tint: var(--success);
+  }
+
+  &[data-variant="warning"] {
+    --alert-glass-tint: var(--warning);
+  }
+}
+
+@utility dialog-glass {
+  /* Pair with surface-raised, which draws the lit edge; dialogs sit higher
+     than menus, so they get a deeper drop. */
+  --surface-raised-elevation: 0 24px 64px -24px rgb(0 0 0 / 35%);
+  --glass-opacity: 100%;
+
+  @variant dark {
+    --surface-raised-elevation: 0 24px 72px -20px rgb(0 0 0 / 90%);
+  }
+
+  /* Upstream's dialog-glass is a blurred canvas fill. */
+  && {
+    background-color: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Upstream's also draws its own border and shadow and, with its background shorthand, drops
+     the sheen. Paired, surface-raised owns all three again. */
+  &&.surface-raised {
+    border-color: var(--surface-raised-edge-top) var(--surface-raised-edge-side)
+      var(--surface-raised-edge-bottom);
+    background-image: linear-gradient(
+      to bottom,
+      var(--surface-raised-sheen-top),
+      var(--surface-raised-sheen-bottom)
+    );
+    background-clip: padding-box;
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+}
+
+/* Plain dim scrim behind dialogs. */
+@utility dialog-backdrop {
+  background: color-mix(in srgb, var(--background) 60%, transparent);
+  && {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @variant dark {
+    background: color-mix(in srgb, var(--background) 64%, transparent);
+  }
+}
+
+/* Open/close motion for centered dialogs (Dialog, AlertDialog, the command
+   palette). Put dialog-motion on the Base UI Popup and dialog-backdrop-motion
+   on its Backdrop; both run 150ms in and 120ms out, so the scrim fades in step.
+   The popup fades in from 96% scale about its center and leaves the same way,
+   a little faster; nothing translates, on any breakpoint. Starting values
+   come from Base UI's data-starting-style and from @starting-style, so the
+   first paint is already at the start. A dialog with another open on top
+   (Base UI's --nested-dialogs) steps back slightly. Reduced motion fades only. */
+@utility dialog-motion {
+  opacity: calc(1 - 0.2 * min(var(--nested-dialogs, 0), 1));
+  scale: calc(1 - 0.04 * var(--nested-dialogs, 0));
+  transform-origin: center;
+  transition-property: opacity, scale;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.96;
+  }
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.96;
+  }
+  &[data-ending-style] {
+    transition-duration: 120ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &&,
+    &&:is([data-starting-style], [data-ending-style]) {
+      transition-property: opacity;
+      scale: 1;
+    }
+  }
+}
+
+@utility dialog-backdrop-motion {
+  transition-property: opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  @starting-style {
+    opacity: 0;
+  }
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: 120ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+}
+
+@utility dropdown-glass {
+  background-color: var(--popover);
+  border: 1px solid color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  /* Upstream's body mixes its fill with this; pinned on the element, the fill is solid
+     whatever the glass setting puts on <html>. */
+  --glass-opacity: 100%;
+  && {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Upstream's background shorthand would drop surface-raised's sheen. */
+  &&.surface-raised {
+    background-image: linear-gradient(
+      to bottom,
+      var(--surface-raised-sheen-top),
+      var(--surface-raised-sheen-bottom)
+    );
+    background-clip: padding-box;
+  }
+}
+
+/* Raised surfaces: the calm "lit from above" card treatment. A faint vertical
+   sheen over the element's own fill (lighter top, a touch darker bottom), a
+   hairline edge that is brightest along the top, and a soft low shadow.
+   Both utilities only add background-image layers and shadows, so they compose
+   with any bg-* fill or glass utility. Shadows go through --tw-shadow, so
+   ring-* focus rings still stack on top. Tokens live with the theme colors
+   (search "Raised surface tokens").
+
+   surface-raised: cards, panels, popovers, menus, dialogs. Recolors the
+   element's 1px border (border or a glass utility) brightest on top, dimmest
+   at the bottom.
+   surface-raised-floating: add alongside for surfaces that float over content
+   (menus, popovers, tooltips, toasts), swapping in a deeper drop shadow.
+   Selected and hovered rows, pills and buttons use state-selected and
+   state-hover below instead. */
+@utility surface-raised {
+  /* The extra specificity keeps the lit edge ahead of fills such as
+     dropdown-glass that also set a border color. */
+  &:not(:root) {
+    border-color: var(--surface-raised-edge-top) var(--surface-raised-edge-side)
+      var(--surface-raised-edge-bottom);
+  }
+  background-image: linear-gradient(
+    to bottom,
+    var(--surface-raised-sheen-top),
+    var(--surface-raised-sheen-bottom)
+  );
+  /* Keep the fill inside the border so the hairline reads against the canvas. */
+  background-clip: padding-box;
+  --tw-shadow:
+    inset 0 1px 0 var(--surface-raised-highlight),
+    var(--surface-raised-elevation, var(--surface-raised-shadow));
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+@utility surface-raised-floating {
+  --surface-raised-elevation: var(--surface-raised-shadow-floating);
+}
+
+/* The surface-raised edge on its own, for an overlay (usually a pseudo-element
+   at inset-0, rounded-[inherit]) when the surface's fill lives on another
+   layer, as in the composer. */
+@utility surface-raised-edge {
+  border: 0;
+  padding: 1px;
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / var(--corner-glow, 0%)) 0%, transparent 55%),
+    linear-gradient(to bottom, var(--surface-raised-edge-top), var(--surface-raised-edge-bottom));
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* The reference's light comes from the top left: a surface's one-pixel rim is
+   lit along the top, brightest at the top-left corner, and fades out down the
+   sides; the bottom and right edges carry no line. Paints over the element's
+   own 1px border, so the rim stays a single hairline (set
+   --corner-glow-border: 0px on borderless elements). --corner-glow sets the
+   brightness (0 turns it off). Needs a positioned element. */
+@utility corner-glow {
+  &::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: calc(var(--corner-glow-border, 1px) * -1);
+    border-radius: inherit;
+    padding: 1px;
+    /* Two lights on one hairline: a corner burst that is gone before the
+       middle, and a thin line along the whole top that fades out down the
+       sides (--corner-glow-top) so the top-right still reads lit. */
+    background:
+      linear-gradient(155deg, rgb(255 255 255 / var(--corner-glow, 0%)) 0%, transparent 35%),
+      linear-gradient(to bottom, rgb(255 255 255 / var(--corner-glow-top, 0%)) 0%, transparent 70%);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  /* A selected surface also gets a soft wash from the top-left corner that
+     fades out about halfway across (--corner-wash sets its strength, and
+     --corner-wash-tint its colour, white by default). Tripled
+     to outrank state-selected's own background-image. */
+  &&&.state-selected {
+    background-image: radial-gradient(
+      130% 160% at 0 0,
+      color-mix(in srgb, var(--corner-wash-tint, white) var(--corner-wash, 0%), transparent),
+      transparent 55%
+    );
+  }
+}
+
+/* The one interaction-state system. Everything selectable or hoverable (rows,
+   rail buttons, menu/select/combobox/command items, segmented controls, tabs,
+   pressed toggles) uses these two utilities, so selection and hover read the
+   same everywhere. Tokens: --state-* (search "State tokens").
+
+   state-hover: put it on the element itself, not behind hover:. It applies on
+   pointer hover and on keyboard/data-highlighted rows (menus, palettes).
+   state-selected: a darker-than-slab fill. Apply it conditionally (or behind
+   data-*: variants). It is deliberately more specific, so it wins over
+   state-hover and plain bg-* or hover:bg-* utilities when both apply.
+   Selection, pressed and open states are the fill alone: no hairline edge
+   or ring, no leading line. Keyboard focus keeps its own focus-visible ring.
+   Everything is background layers and shadows: static, no pseudo-elements,
+   no layout. */
+@utility state-hover {
+  &[data-highlighted] {
+    background-color: var(--state-hover-fill);
+    background-image: linear-gradient(
+      to bottom,
+      var(--state-hover-sheen-top),
+      var(--state-hover-sheen-bottom)
+    );
+    color: var(--state-hover-foreground);
+    --tw-shadow: inset 0 1px 0 var(--state-hover-highlight);
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [data-disabled])) {
+      background-color: var(--state-hover-fill);
+      background-image: linear-gradient(
+        to bottom,
+        var(--state-hover-sheen-top),
+        var(--state-hover-sheen-bottom)
+      );
+      color: var(--state-hover-foreground);
+      --tw-shadow: inset 0 1px 0 var(--state-hover-highlight);
+      box-shadow:
+        var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+        var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    }
+  }
+}
+
+@utility state-selected {
+  /* Tripled class: outranks .state-hover:hover / [data-highlighted] (0,2,0)
+     and single-class bg-* utilities, whatever their order in the sheet. */
+  &&& {
+    background-color: var(--state-selected-fill);
+    background-image: linear-gradient(
+      to bottom,
+      var(--state-selected-sheen-top),
+      var(--state-selected-sheen-bottom)
+    );
+    color: var(--state-selected-foreground);
+    --tw-shadow: inset 0 1px 0 var(--state-selected-highlight), var(--state-selected-shadow);
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+}
+
+/* Popup rows (menu, select, combobox, autocomplete and command items) show
+   hover, highlight and selection as a plain fill, without the selected top
+   highlight or shadow. The highlighted row is the keyboard focus, so a
+   selected row that is also highlighted steps up to a stronger fill. */
+:is(
+  [data-slot="menu-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"],
+  [data-slot="autocomplete-item"],
+  [data-slot="command-item"]
+) {
+  --state-hover-sheen-top: transparent;
+  --state-hover-sheen-bottom: transparent;
+  --state-hover-highlight: transparent;
+  --state-selected-sheen-top: transparent;
+  --state-selected-sheen-bottom: transparent;
+  --state-selected-highlight: transparent;
+  --state-selected-shadow: 0 0 #0000;
+
+  &[data-highlighted]:is([data-selected], [data-checked]) {
+    --state-selected-fill: var(--state-selected-highlighted-fill);
+  }
+}
+
+/* The one interactive-state transition. Hover, focus-visible, pressed,
+   highlighted and selected changes fade color, fill, border, ring and opacity
+   on --motion-duration-fast and ease-standard: the same both ways and with no
+   delay, so sweeping the pointer across adjacent targets cross-fades (the old
+   highlight fades out as the next fades in) instead of flickering. Reduced
+   motion keeps the fades, which are color and opacity, and drops the scale.
+   duration-* and ease-* still retime it. cn() treats it as a transition-*
+   class, so a className transition replaces it. Put it on hand-rolled hover
+   fills and hover-revealed actions; Button, Toggle and every state-hover /
+   state-selected element already have it. */
+@utility interactive {
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+    box-shadow, opacity, scale;
+  transition-duration: var(--tw-duration, var(--motion-duration-fast));
+  transition-timing-function: var(--tw-ease, --theme(--ease-standard));
+
+  @variant motion-reduce {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      box-shadow, opacity;
+  }
+}
+
+/* Everything that wears the state system (including variant-gated
+   data-*:state-selected) gets the standard transition. Layered under
+   utilities, so a control that declares its own transition keeps it. */
+@layer components {
+  :is(.state-hover, [class*="state-selected"], [class*=":state-hover"], .sidebar-row-motion) {
+    @apply interactive;
+  }
+}
+
+/* Open/close motion for anchored popups: menus, selects, comboboxes,
+   autocompletes, popovers and tooltips. Put it on the Base UI Popup element
+   itself, with transition-[opacity,scale,translate] (plus anything else the
+   popup animates), because Base UI waits for that element's own transitions
+   before unmounting. The popup fades in from 97% scale about its anchor
+   (origin --transform-origin); nothing slides. Exits are quicker.
+   Compositor-only properties, a single transition per open or close.
+   A surface outside Base UI (the docked thread details card) wears it too:
+   data-popup-enter fades it in on mount, data-ending-style fades it out. */
+@utility popup-motion {
+  --tw-duration: 200ms;
+  --tw-ease: --theme(--ease-drawer);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.97;
+  }
+  &[data-popup-enter] {
+    @starting-style {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  &[data-ending-style] {
+    --tw-duration: 140ms;
+    --tw-ease: --theme(--ease-popup-exit);
+  }
+
+  /* Reduced motion keeps the fade and drops the scale. */
+  @variant motion-reduce {
+    &:is([data-starting-style], [data-ending-style]) {
+      scale: 1;
+    }
+    &[data-popup-enter] {
+      @starting-style {
+        scale: 1;
+      }
+    }
+  }
+}
+
+/* A user message just sent (or steered) rises straight up into place at the
+   bottom, above the composer: 20px up from below and a fade, on the spring,
+   while the timeline glides to its live end in the same 220ms
+   (lib/sendMotion.ts), so it reads as one upward movement. No scale, no
+   sideways travel. Its intent label ("Steer") follows
+   once the bubble lands. Only messages sent while the thread is open play it,
+   never history or remounts (MessagesTimeline's just-sent ids). Opacity only
+   under reduced motion. */
+@keyframes message-send-enter {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
+@keyframes message-send-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility animate-message-send {
+  animation: message-send-enter 220ms --theme(--ease-spring) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: message-send-fade;
+  }
+}
+
+@utility animate-message-send-label {
+  animation: message-send-fade var(--motion-duration-fast) --theme(--ease-out) 180ms both;
+}
+
+/* A turn's live activity row ("Working for", "Thinking") fades in just after
+   the sent bubble lands instead of popping in. Only a turn sent while the
+   thread is open plays it. */
+@utility animate-activity-enter {
+  animation: message-send-fade var(--motion-duration-base) --theme(--ease-out) 120ms both;
+}
+
+/* A thread still loading shows its spinner only past 150ms, fading in, so a
+   fast load never flashes one. */
+@utility animate-loading-indicator {
+  animation: message-send-fade var(--motion-duration-base) --theme(--ease-out) 150ms both;
+}
+
+/* One message bubble for every transcript: regular chats' user messages and
+   both sides of an agent conversation. Body size, 9px by 14px inside, a radius
+   scaled to that, and no more than ~70% of the lane. Grouping and colours are
+   the caller's. */
+@utility message-bubble {
+  max-width: 72%;
+  padding: 0.5625rem 0.875rem;
+  border-radius: 1.125rem;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Enter motion for disclosure content that mounts when opened (inline
+   "show more" panels that aren't a Collapsible, empty states): a short
+   opacity fade, no travel, so it also runs under reduced motion. Closing
+   unmounts at once. Uses @starting-style, so it runs once per mount and never
+   on later renders. */
+@utility reveal-motion {
+  transition-property: opacity;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: --theme(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* The server-browser pick highlight. It always fades; with `data-glide` it also glides
+   between targets, so it moves rather than re-popping. Reduced motion keeps the fade. */
+@utility pick-glide {
+  transition-property: opacity;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: --theme(--ease-out);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-glide] {
+      transition-property: opacity, translate, width, height;
+    }
+  }
+}
+
+/* Status icons and labels that swap with state (sidebar row chips, pending
+   markers): key the element by its state so the new one mounts and fades
+   in place. Enter only, once per mount. */
+@utility swap-motion {
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: opacity;
+    transition-duration: var(--motion-duration-base);
+    transition-timing-function: --theme(--ease-standard);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* A result row that arrives while its list is already open (a keystroke
+   widened the composer menu's matches) fades in where it lands. */
+@utility animate-row-enter {
+  animation: message-send-fade var(--motion-duration-base) --theme(--ease-out) both;
+}
+
+/* Rows a keystroke dropped, fading out while the panel's edge glides over them. */
+@utility animate-row-leave {
+  animation: row-leave-fade var(--motion-duration-base) --theme(--ease-out) both;
+}
+
+@keyframes row-leave-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A floating panel (popover, menu, command palette, composer drawer) gliding to
+   its content's new height. useAnimatedPanelHeight (components/ui) measures
+   the content and sets the px height and data-panel-height; only changes after
+   the first measurement carry "animate", so an open never grows from 0. A
+   bottom-anchored panel grows upward. Reduced motion snaps to the new size. */
+@utility panel-height-motion {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-panel-height="animate"] {
+      transition-property: height;
+      transition-duration: var(--motion-duration-base);
+      transition-timing-function: --theme(--ease-out);
+    }
+  }
+}
+
+/* Sidebar rows (Work cards and slim rows). The hover actions overlay the
+   status slot rather than taking its width; --sidebar-row-actions-overlap
+   (measured by useSidebarRowActionsOverlap) is how far they reach over the
+   title, which PanOnHoverText's mask fades out under them. */
+@utility sidebar-row-motion {
+  &:has(:focus-visible),
+  &[data-actions-pinned] {
+    --pan-end-inset-target: var(--sidebar-row-actions-overlap, 0px);
+  }
+  @media (any-hover: hover) {
+    &:hover {
+      --pan-end-inset-target: var(--sidebar-row-actions-overlap, 0px);
+    }
+  }
+}
+
+/* A sidebar row or card holding an unsent draft: a barely warm wash, no edge,
+   at rest, hover and selected (SIDEBAR_DRAFT_CLASS_NAME). It retints the
+   state-hover / state-selected fills, so those keep their cross-fade. The
+   rest rule outranks bg-(--sidebar-card) and steps aside on hover so the
+   amber hover fill shows. */
+@utility sidebar-draft {
+  --state-hover-fill: color-mix(in srgb, var(--warning) 5%, var(--sidebar-row-hover));
+  --state-selected-fill: color-mix(in srgb, var(--warning) 6%, var(--sidebar-row-active));
+
+  &:not(.state-selected):not(:hover) {
+    background-color: color-mix(in srgb, var(--warning) 3.5%, var(--sidebar-card, transparent));
+  }
+}
+
+/* PanOnHoverText's clipping box. Text fades out at the right edge (and
+   --pan-end-inset-target further in, under a row's hover actions), and at the
+   left edge only as far as it has panned, so a title at rest never loses its
+   first letter. --pan-x is the pan distance; PanOnHoverText sets it with its
+   own --pan-duration and --pan-ease. */
+@property --pan-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --pan-end-inset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@utility pan-text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  --pan-end-inset: var(--pan-end-inset-target, 0px);
+  --pan-fade: 1.5rem;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black min(var(--pan-fade), var(--pan-x)),
+    black calc(100% - var(--pan-end-inset) - var(--pan-fade)),
+    transparent calc(100% - var(--pan-end-inset))
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black min(var(--pan-fade), var(--pan-x)),
+    black calc(100% - var(--pan-end-inset) - var(--pan-fade)),
+    transparent calc(100% - var(--pan-end-inset))
+  );
+  transition-property: --pan-x, --pan-end-inset;
+  transition-duration:
+    var(--pan-duration, var(--motion-duration-slow)), var(--motion-duration-base);
+  transition-timing-function:
+    var(--pan-ease, var(--motion-ease-standard)), --theme(--ease-standard);
+
+  & > * {
+    display: inline-block;
+    translate: calc(-1 * var(--pan-x)) 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
+}
+
+/* Scroll-edge fades. A scroll container fades out along an edge only while
+   there is more content past it: the mask stops are custom properties driven
+   by scroll-driven animations over the first and last --scroll-fade-size of
+   travel, so a container that does not overflow (inactive timeline) keeps its
+   initial 0px stops and shows no fade, and nothing runs on scroll events.
+   The fade ramps with scroll distance rather than time, so it needs no motion
+   token and reduced motion keeps it. Browsers without scroll timelines get the
+   same stops from lib/scrollFadeFallback.ts, which writes them inline; the
+   masks stay outside @supports so those stops apply. ScrollArea turns this
+   on by default; native scrollers add scroll-fade-y, scroll-fade-x or
+   scroll-fade. A native vertical scrollbar sits inside the mask, so
+   scroll-fade-y keeps its lane opaque with --scroll-fade-lane (the app's
+   scrollbar width; set 0px where the scrollbar is hidden), and its top fade
+   can run longer than the bottom with --scroll-fade-start-size, for a header
+   floating over the scroller. --scroll-fade-hold keeps the first stretch of a
+   fading edge fully clear, so a scroller butting against a hairline never
+   shows half-cut glyphs along it. */
+@property --scroll-fade-start-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-end-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+/* Space at the top of a scroller kept fully clear once scrolled, before the
+   start fade begins: a header floating over it never shows text through. Not
+   inherited, so nested scrollers keep their own start. */
+@property --scroll-fade-start-hold {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+/* Space at the bottom of a scroller that an overlay covers; the end fade
+   finishes above it. Not inherited, so nested scrollers start from 0px. */
+@property --scroll-fade-end-inset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-start-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-end-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-start-y {
+  from {
+    --scroll-fade-start-y: 0px;
+  }
+  to {
+    --scroll-fade-start-y: var(--scroll-fade-start-size, var(--scroll-fade-size));
+  }
+}
+@keyframes scroll-fade-end-y {
+  from {
+    --scroll-fade-end-y: var(--scroll-fade-size);
+  }
+  to {
+    --scroll-fade-end-y: 0px;
+  }
+}
+@keyframes scroll-fade-start-x {
+  from {
+    --scroll-fade-start-x: 0px;
+  }
+  to {
+    --scroll-fade-start-x: var(--scroll-fade-size);
+  }
+}
+@keyframes scroll-fade-end-x {
+  from {
+    --scroll-fade-end-x: var(--scroll-fade-size);
+  }
+  to {
+    --scroll-fade-end-x: 0px;
+  }
+}
+
+@utility scroll-fade-y {
+  @supports (animation-timeline: scroll()) {
+    animation:
+      scroll-fade-start-y linear both,
+      scroll-fade-end-y linear both;
+    animation-timeline: scroll(self block), scroll(self block);
+    animation-range:
+      0 var(--scroll-fade-start-size, var(--scroll-fade-size)),
+      calc(100% - var(--scroll-fade-size)) 100%;
+  }
+  & {
+    --scroll-fade-lane: var(--app-scrollbar-width);
+    -webkit-mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        transparent
+          min(
+            max(var(--scroll-fade-start-hold), var(--scroll-fade-hold, 0px)),
+            var(--scroll-fade-start-y)
+          ),
+        black var(--scroll-fade-start-y),
+        black calc(100% - var(--scroll-fade-end-inset) - var(--scroll-fade-end-y)),
+        transparent
+          calc(
+            100% - var(--scroll-fade-end-inset) -
+              min(var(--scroll-fade-hold, 0px), var(--scroll-fade-end-y))
+          ),
+        transparent calc(100% - var(--scroll-fade-end-inset))
+      ),
+      linear-gradient(black, black);
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        transparent
+          min(
+            max(var(--scroll-fade-start-hold), var(--scroll-fade-hold, 0px)),
+            var(--scroll-fade-start-y)
+          ),
+        black var(--scroll-fade-start-y),
+        black calc(100% - var(--scroll-fade-end-inset) - var(--scroll-fade-end-y)),
+        transparent
+          calc(
+            100% - var(--scroll-fade-end-inset) -
+              min(var(--scroll-fade-hold, 0px), var(--scroll-fade-end-y))
+          ),
+        transparent calc(100% - var(--scroll-fade-end-inset))
+      ),
+      linear-gradient(black, black);
+    -webkit-mask-position: left, right;
+    mask-position: left, right;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size:
+      calc(100% - var(--scroll-fade-lane)) 100%,
+      var(--scroll-fade-lane) 100%;
+    mask-size:
+      calc(100% - var(--scroll-fade-lane)) 100%,
+      var(--scroll-fade-lane) 100%;
+  }
+}
+
+@utility scroll-fade-x {
+  @supports (animation-timeline: scroll()) {
+    animation:
+      scroll-fade-start-x linear both,
+      scroll-fade-end-x linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--scroll-fade-size),
+      calc(100% - var(--scroll-fade-size)) 100%;
+  }
+  & {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--scroll-fade-start-x),
+      black calc(100% - var(--scroll-fade-end-x)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--scroll-fade-start-x),
+      black calc(100% - var(--scroll-fade-end-x)),
+      transparent
+    );
+  }
+}
+
+/* Both axes, for overlay-scrollbar viewports (ScrollArea): the two gradients
+   intersect, so no scrollbar lane is reserved. */
+@utility scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    animation:
+      scroll-fade-start-y linear both,
+      scroll-fade-end-y linear both,
+      scroll-fade-start-x linear both,
+      scroll-fade-end-x linear both;
+    animation-timeline:
+      scroll(self block), scroll(self block), scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--scroll-fade-start-size, var(--scroll-fade-size)),
+      calc(100% - var(--scroll-fade-size)) 100%,
+      0 var(--scroll-fade-size),
+      calc(100% - var(--scroll-fade-size)) 100%;
+  }
+  & {
+    -webkit-mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        black var(--scroll-fade-start-y),
+        black calc(100% - var(--scroll-fade-end-inset) - var(--scroll-fade-end-y)),
+        transparent calc(100% - var(--scroll-fade-end-inset))
+      ),
+      linear-gradient(
+        to right,
+        transparent,
+        black var(--scroll-fade-start-x),
+        black calc(100% - var(--scroll-fade-end-x)),
+        transparent
+      );
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        black var(--scroll-fade-start-y),
+        black calc(100% - var(--scroll-fade-end-inset) - var(--scroll-fade-end-y)),
+        transparent calc(100% - var(--scroll-fade-end-inset))
+      ),
+      linear-gradient(
+        to right,
+        transparent,
+        black var(--scroll-fade-start-x),
+        black calc(100% - var(--scroll-fade-end-x)),
+        transparent
+      );
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* A static fade along the bottom edge, for content that scrolls inside itself
+   where scroll-fade cannot follow it (the canvas terminal). Its rows fill from
+   the top, so the last stretch is mostly spare space; a row the edge does cut,
+   as mid-resize before a refit, fades out instead of being sliced. */
+@utility edge-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 0.5rem), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 0.5rem), transparent);
+}
+
+:where(.live-activity-focus) {
+  --shimmer-gradient: linear-gradient(
+    to right,
+    transparent 0%,
+    color-mix(in srgb, var(--shimmer-ink) 6%, transparent) 10%,
+    color-mix(in srgb, var(--shimmer-ink) 20%, transparent) 20%,
+    color-mix(in srgb, var(--shimmer-ink) 45%, transparent) 30%,
+    color-mix(in srgb, var(--shimmer-ink) 75%, transparent) 40%,
+    color-mix(in srgb, var(--shimmer-ink) 90%, transparent) 50%,
+    color-mix(in srgb, var(--shimmer-ink) 75%, transparent) 60%,
+    color-mix(in srgb, var(--shimmer-ink) 45%, transparent) 70%,
+    color-mix(in srgb, var(--shimmer-ink) 20%, transparent) 80%,
+    color-mix(in srgb, var(--shimmer-ink) 6%, transparent) 90%,
+    transparent 100%
+  );
+}
+
+/* An update's progress bar when the updater reports no percentage: a short
+   segment sweeps across while the update runs, paused offscreen like
+   visible-animate-spin (pair with observeVisibleAnimation). Reduced motion
+   holds it still in the middle. */
+@keyframes update-progress-sweep {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 300% 0;
+  }
+}
+
+@utility update-progress-indeterminate {
+  animation: update-progress-sweep 1.4s --theme(--ease-standard) infinite;
+  animation-play-state: var(--visible-animation-state, paused);
+
+  @media (prefers-reduced-motion: reduce) {
+    translate: 100% 0;
+    animation: none;
+  }
+}
+
+/* Single-line text that fades out at its end instead of an ellipsis. The mask
+   only covers the last 1.5rem of the box, so text that fits never fades. */
+@utility fade-truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
+}
+
+/* Compositor-only shimmer: a masked copy of the text in foreground slides
+   across with transform while its inner copy counter-slides to stay aligned.
+   The band travels from just before the text to just past it, so each pass
+   starts and ends out of view and the loop has no seam. */
+@utility live-activity-focus {
+  && {
+    --shimmer-ink: black;
+
+    right: auto;
+    left: calc(-1 * var(--shimmer-band));
+    width: calc(100% + var(--shimmer-band));
+    -webkit-mask-image: var(--shimmer-gradient);
+    -webkit-mask-size: var(--shimmer-band) 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-image: var(--shimmer-gradient);
+    mask-size: var(--shimmer-band) 100%;
+    mask-repeat: no-repeat;
+    animation: live-activity-focus var(--shimmer-duration) var(--shimmer-ease) infinite;
+    animation-play-state: var(--visible-animation-state, paused);
+    will-change: var(--visible-animation-will-change, auto);
+
+    /* No sweep: the whole copy holds still at half strength, so live text
+       still reads brighter than settled text. */
+    @media (prefers-reduced-motion: reduce) {
+      left: 0;
+      width: 100%;
+      -webkit-mask-image: none;
+      mask-image: none;
+      animation: none;
+      opacity: 0.5;
+      will-change: auto;
+    }
+
+    @media (forced-colors: active) {
+      animation: none;
+      opacity: 0;
+      will-change: auto;
+    }
+  }
+}
+
+@utility live-activity-focus-counter {
+  && {
+    width: 100%;
+    animation: live-activity-focus-counter var(--shimmer-duration) var(--shimmer-ease) infinite;
+    animation-play-state: var(--visible-animation-state, paused);
+    will-change: var(--visible-animation-will-change, auto);
+
+    @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+      animation: none;
+      will-change: auto;
+    }
+  }
+}
+
+@utility live-activity-focus-aligned {
+  && {
+    width: calc(100% - var(--shimmer-band));
+    margin-inline-start: var(--shimmer-band);
+
+    @media (prefers-reduced-motion: reduce) {
+      width: 100%;
+      margin-inline-start: 0;
+    }
+  }
+}
+
+/* A progressive blur behind a header that floats over a scroller, under the
+   scroller's own top fade (scroll-fade-y): one backdrop-filter layer, masked
+   from full strength at the top edge down to none at the header's bottom, so
+   text passing under the controls turns to mush instead of colliding with
+   them. The header must be positioned with a z-index (a stacking context),
+   so the layer paints under its controls. Nothing on it animates, and it
+   emits no drag rectangle of its own. Reduced transparency trades it for the
+   canvas fill. */
+@utility header-scroll-blur {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-app-region: initial;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent);
+    mask-image: linear-gradient(to bottom, black 35%, transparent);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--background);
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+}
