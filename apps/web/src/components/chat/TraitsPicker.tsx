@@ -24,7 +24,7 @@ import {
 } from "@t3tools/shared/model";
 import { msg, T, useMessages } from "gt-react";
 import { memo } from "react";
-import { GaugeIcon } from "lucide-react";
+import { ChevronDownIcon, GaugeIcon } from "lucide-react";
 import {
   Menu,
   MenuGroup,
@@ -578,6 +578,11 @@ export const TraitsPicker = memo(function TraitsPicker({
               <span data-composer-control-label>{triggerLabel}</span>
             </>
           )}
+          <ChevronDownIcon
+            aria-hidden="true"
+            data-composer-control-chevron
+            className="size-3.5 opacity-50"
+          />
         </TooltipTrigger>
         <TooltipPopup side="top">{triggerLabel}</TooltipPopup>
       </Tooltip>

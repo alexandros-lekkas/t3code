@@ -17,6 +17,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ChevronDownIcon } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -447,6 +448,11 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
             </Badge>
           ) : null}
         </span>
+        <ChevronDownIcon
+          aria-hidden="true"
+          data-composer-control-chevron
+          className="size-3.5 opacity-50"
+        />
       </PopoverTrigger>
       <PopoverPopup
         {...(props.isComposerOwned ? composerFloatingLayerProps : {})}
