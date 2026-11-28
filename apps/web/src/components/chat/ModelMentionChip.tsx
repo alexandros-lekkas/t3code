@@ -110,7 +110,7 @@ export function ModelMentionChip(props: {
           acpRegistryAgentId={presentation.acpRegistryAgentId}
           acpRegistryIconUrl={presentation.acpRegistryIconUrl}
           className="z-auto"
-          iconClassName="size-[1em]"
+          iconClassName="size-[1.17em]"
         />
       }
       label={presentation.label}

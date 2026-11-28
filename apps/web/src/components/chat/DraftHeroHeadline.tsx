@@ -209,7 +209,6 @@ export function DraftHeroHeadline({
               isScratchDraft ? gt("No project") : (activeProjectTitle ?? gt("Choose a project"))
             }
             placeholder={isScratchDraft}
-            chevron
             icon={
               activeProjectGroup ? (
                 // The same icon the picker's row shows for it, sized in em to the heading.

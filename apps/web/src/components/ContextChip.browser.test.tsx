@@ -5,35 +5,31 @@ import "~/index.css";
 import { render } from "../../test/render";
 import { ContextChip, ContextChipLabel } from "./ContextChip";
 
-// An empty inline-block's bottom edge sits on the baseline of the line it is in.
-function BaselineMarker(props: { id: string }) {
-  return <span data-baseline={props.id} className="inline-block size-0" />;
-}
-
 describe("ContextChip", () => {
-  it("sets its label on the sentence baseline at the sentence size without growing the line", async () => {
+  it("is a pill a step smaller than the sentence, centred on its line without growing it", async () => {
     await using screen = await render(
       <p className="w-[60ch] text-sm leading-relaxed">
-        Open
-        <BaselineMarker id="text" /> the{" "}
+        Open the{" "}
         <ContextChip kind="mention" render={<button type="button" />}>
           <FileIcon />
-          <ContextChipLabel>
-            src/
-            <BaselineMarker id="chip" />
-            Typography.tsx
-          </ContextChipLabel>
+          <ContextChipLabel>src/Typography.tsx</ContextChipLabel>
         </ContextChip>{" "}
         file
       </p>,
     );
     const paragraph = screen.container.querySelector("p")!;
-    const label = screen.container.querySelector<HTMLElement>('[data-slot="context-chip-label"]')!;
-    const baseline = (id: string) =>
-      screen.container.querySelector(`[data-baseline="${id}"]`)!.getBoundingClientRect().bottom;
+    const chip = screen.container.querySelector<HTMLElement>('[data-slot="context-chip"]')!;
+    const sentenceSize = Number.parseFloat(getComputedStyle(paragraph).fontSize);
+    const chipSize = Number.parseFloat(getComputedStyle(chip).fontSize);
+    const chipBox = chip.getBoundingClientRect();
+    const lineBox = paragraph.getBoundingClientRect();
 
-    expect(getComputedStyle(label).fontSize).toBe(getComputedStyle(paragraph).fontSize);
-    expect(Math.abs(baseline("chip") - baseline("text"))).toBeLessThanOrEqual(0.5);
+    expect(chipSize).toBeCloseTo(sentenceSize * 0.86, 1);
+    expect(chipBox.height).toBeCloseTo(chipSize * 1.41, 0);
+    expect(getComputedStyle(chip).borderTopWidth).toBe("1px");
+    expect(
+      Math.abs(chipBox.top + chipBox.height / 2 - (lineBox.top + lineBox.height / 2)),
+    ).toBeLessThanOrEqual(2);
     expect(paragraph.getBoundingClientRect().height).toBeCloseTo(
       Number.parseFloat(getComputedStyle(paragraph).lineHeight),
       0,

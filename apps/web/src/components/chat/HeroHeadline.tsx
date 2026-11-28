@@ -1,4 +1,3 @@
-import { ChevronDownIcon } from "lucide-react";
 import type { ComponentProps, ReactNode, Ref } from "react";
 
 import { cn } from "~/lib/utils";
@@ -54,14 +53,13 @@ export function HeroPhrase(props: { readonly children: ReactNode }) {
 }
 
 /**
- * A name in the sentence that opens a picker, underlined so it reads as a choice. Pass it as
- * a trigger's `render`; the visible name is its accessible name, so the sentence reads
- * naturally. Names are medium weight over the sentence's normal weight.
+ * A name in the sentence that opens a picker. Pass it as a trigger's `render`; the visible
+ * name is its accessible name, so the sentence reads naturally. At rest it is only the
+ * brighter, medium-weight name; the underline appears on hover.
  */
 export function HeroPickerButton({ className, ...props }: ComponentProps<typeof InlineButton>) {
   return (
     <InlineButton
-      tone="picker"
       weight="medium"
       {...props}
       className={cn("pointer-events-auto min-w-0 max-w-full shrink align-baseline", className)}
@@ -69,36 +67,22 @@ export function HeroPickerButton({ className, ...props }: ComponentProps<typeof 
   );
 }
 
-/**
- * A name in the sentence: its icon and text, truncating with an ellipsis. In a picker
- * (`chevron`) a faint chevron follows it and brightens on hover, focus and while open, so the
- * name reads as a choice on touch screens too and nothing shifts.
- */
+/** A name in the sentence: its icon and text, truncating with an ellipsis. */
 export function HeroName(props: {
   readonly text: string;
   readonly icon?: ReactNode;
   /** A stand-in such as "No project", which reads muted and without an icon. */
   readonly placeholder?: boolean;
-  readonly chevron?: boolean;
 }) {
   return (
-    <>
-      <span
-        className={cn(
-          "block min-w-0 max-w-[14em] truncate font-medium",
-          props.placeholder && "text-muted-foreground",
-        )}
-      >
-        {props.placeholder ? null : props.icon}
-        {props.text}
-      </span>
-      {props.chevron ? (
-        <ChevronDownIcon
-          aria-hidden
-          // The glyph's own side padding stands in for the space after it.
-          className="-me-[0.1em] size-[0.45em] shrink-0 self-center text-muted-foreground opacity-70 transition-opacity duration-(--motion-duration-fast) ease-standard group-hover/inline-button:opacity-100 group-focus-visible/inline-button:opacity-100 group-data-popup-open/inline-button:opacity-100"
-        />
-      ) : null}
-    </>
+    <span
+      className={cn(
+        "block min-w-0 max-w-[14em] truncate font-medium",
+        props.placeholder && "text-muted-foreground",
+      )}
+    >
+      {props.placeholder ? null : props.icon}
+      {props.text}
+    </span>
   );
 }
