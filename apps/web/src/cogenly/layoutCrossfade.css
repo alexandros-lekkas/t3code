@@ -1,0 +1,128 @@
+/* The layout cross-fade (crossfadeLayout in lib/layoutCrossfade.ts). When an animated panel
+   changes the width of the page beside it, the page jumps to its new box once and its old render
+   blends into the new one in place, so nothing reflows frame by frame and nothing blanks out.
+
+   Every rule is gated on the attribute that function sets on <html> for one view transition. The
+   root is not captured, so everything outside the named elements stays live. Timings are written
+   per run from --panel-animation-duration. */
+
+html[data-layout-crossfade] {
+  view-transition-name: none;
+}
+
+/* The page beside the panel: its old and new renders, cross-faded. */
+html[data-layout-crossfade] [data-layout-crossfade-content] {
+  view-transition-name: layout-content;
+}
+
+/* The main sidebar keeps sliding on its own `left` transition, drawn live above the page. A
+   leaving sidebar waits for the page to fade to full width under it. */
+html[data-layout-crossfade^="sidebar"] [data-app-sidebar][data-slot="sidebar-container"] {
+  view-transition-name: layout-sidebar;
+  transition-delay: var(--layout-crossfade-slide-delay, 0ms) !important;
+}
+
+/* The inline right panel has no slide of its own, so its snapshot slides. */
+html[data-layout-crossfade^="panel"] [data-layout-crossfade-panel] {
+  view-transition-name: layout-panel;
+}
+
+/* The titlebar controls sit over both the sidebar and the page, so they stay live on top. */
+html[data-layout-crossfade] [data-sidebar-control] {
+  view-transition-name: layout-controls;
+}
+
+/* The boxes that used to ease the page's width now snap: it is laid out once per run. */
+html[data-layout-crossfade] [data-slot="sidebar-gap"],
+html[data-layout-crossfade] [data-preview-panel-mode="inline"],
+html[data-layout-crossfade] [data-chat-header] {
+  transition: none !important;
+}
+
+/* Nothing is drawn left of where the sidebar starts, so it still slides away under the rail. */
+html[data-layout-crossfade]::view-transition {
+  clip-path: inset(0 0 0 var(--layout-crossfade-clip-left, 0px));
+  pointer-events: none;
+}
+
+html[data-layout-crossfade]::view-transition-group(layout-content) {
+  animation: none;
+  background: var(--background);
+}
+
+/* The old render holds its size against the edge that does not move, the right one. The curve is
+   symmetric so the blend shows for the whole fade; a decelerating one reads as a pop. Both images
+   keep the browser's plus-lighter blend, so old and new always add up to a full page. */
+html[data-layout-crossfade]::view-transition-old(layout-content) {
+  inset-inline: auto 0;
+  inline-size: auto;
+  block-size: auto;
+  animation: layout-crossfade-out var(--layout-crossfade-duration) ease-in-out
+    var(--layout-crossfade-delay, 0ms) both;
+}
+
+html[data-layout-crossfade]::view-transition-new(layout-content) {
+  animation: layout-crossfade-in var(--layout-crossfade-duration) ease-in-out
+    var(--layout-crossfade-delay, 0ms) both;
+}
+
+html[data-layout-crossfade]::view-transition-group(layout-sidebar),
+html[data-layout-crossfade]::view-transition-group(layout-controls) {
+  z-index: 1;
+  animation: none;
+}
+
+html[data-layout-crossfade]::view-transition-group(layout-controls) {
+  z-index: 2;
+}
+
+html[data-layout-crossfade]::view-transition-old(layout-sidebar),
+html[data-layout-crossfade]::view-transition-old(layout-controls) {
+  display: none;
+}
+
+html[data-layout-crossfade]::view-transition-new(layout-sidebar),
+html[data-layout-crossfade]::view-transition-new(layout-controls) {
+  animation: none;
+}
+
+/* The panel's group stays on the panel's open box and clips, so the panel slides in from, and
+   out past, its own right edge. */
+html[data-layout-crossfade]::view-transition-group(layout-panel) {
+  z-index: 1;
+  overflow: clip;
+  animation: none;
+}
+
+html[data-layout-crossfade]::view-transition-new(layout-panel) {
+  animation: layout-crossfade-slide-in var(--layout-crossfade-slide-duration) var(--ease-panel) both;
+}
+
+html[data-layout-crossfade]::view-transition-old(layout-panel) {
+  animation: layout-crossfade-slide-out var(--layout-crossfade-slide-duration) var(--ease-panel)
+    var(--layout-crossfade-slide-delay, 0ms) both;
+}
+
+@keyframes layout-crossfade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes layout-crossfade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes layout-crossfade-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes layout-crossfade-slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}

@@ -97,21 +97,6 @@
   }
 }
 
-/* While an animated panel changes the page's width (layoutResizeFade.ts), the page fades out and
-   comes back at its new width, so text never rewraps in view. Out is quick; in is the default. */
-[data-slot="sidebar-inset"] > *,
-[data-chat-column] {
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity 160ms ease-out;
-  }
-}
-
-[data-layout-resizing="page"] [data-slot="sidebar-inset"] > *,
-[data-layout-resizing] [data-chat-column] {
-  opacity: 0;
-  transition-duration: 70ms;
-}
-
 @layer components {
   .surface-subheader {
     @apply flex h-10 min-h-10 shrink-0 items-center border-b border-border/60 bg-background;

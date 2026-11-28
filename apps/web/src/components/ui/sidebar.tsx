@@ -27,6 +27,7 @@ import {
 import { resolveSidebarState, type ResponsiveSidebarState } from "./sidebarState";
 import * as Schema from "effect/Schema";
 import { announceSidebarVisibility } from "~/lib/accessibilityAnnouncements";
+import { crossfadeLayout } from "~/lib/layoutCrossfade";
 
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "calc(100vw - var(--spacing) * 3)";
@@ -38,7 +39,8 @@ const SIDEBAR_TITLEBAR_CONTROL_SIZE = "max-sm:[--workspace-titlebar-control-size
 type SidebarContextProps = {
   state: ResponsiveSidebarState;
   open: boolean;
-  setOpen: (open: boolean) => void;
+  /** `instant` skips the page's cross-fade, for a drag that already moved the sidebar. */
+  setOpen: (open: boolean, instant?: boolean) => void;
   openMobile: boolean;
   mobileSheetMounted: boolean;
   setMobileSheetMounted: (mounted: boolean) => void;
@@ -156,14 +158,29 @@ function createSidebarOpenStore(defaultOpen: boolean, storageKey: string | undef
     state = next;
     for (const listener of listeners) listener();
   };
-  const setOpen = (open: boolean) => {
-    if (!open && state.open) {
+  // What `open` is set to. `state.open` follows it inside the page's cross-fade, which takes
+  // its old snapshot a frame later.
+  let targetOpen = state.open;
+  const setOpen = (open: boolean, instant = false) => {
+    if (!open && targetOpen) {
       for (const listener of collapseListeners) listener();
       moveFocusOutOfCollapsingSidebar();
     }
-    if (open !== state.open) {
-      if (!isMobileViewport()) announceSidebarVisibility(open);
-      publish({ ...state, open });
+    if (open !== targetOpen) {
+      targetOpen = open;
+      const apply = () => {
+        if (state.open !== targetOpen) publish({ ...state, open: targetOpen });
+      };
+      const mobile = isMobileViewport();
+      if (!mobile) announceSidebarVisibility(open);
+      if (mobile || instant) {
+        apply();
+      } else {
+        void crossfadeLayout(apply, {
+          content: document.querySelector('[data-slot="sidebar-inset"]'),
+          motion: open ? "sidebar-enter" : "sidebar-exit",
+        });
+      }
     }
     if (storageKey) writeLocalStorageValue(storageKey, open, defaultOpen, Schema.Boolean);
   };
@@ -180,7 +197,7 @@ function createSidebarOpenStore(defaultOpen: boolean, storageKey: string | undef
     getSnapshot: () => state,
     setOpen,
     setOpenMobile,
-    toggle: () => (isMobileViewport() ? setOpenMobile(!state.openMobile) : setOpen(!state.open)),
+    toggle: () => (isMobileViewport() ? setOpenMobile(!state.openMobile) : setOpen(!targetOpen)),
     onCollapse: (listener: () => void) => {
       collapseListeners.add(listener);
       return () => {
@@ -527,7 +544,7 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
         suppressClick.current = moved;
         if (moved && restorePending) {
           commitSidebarWidth(wrapper, options, width);
-          setOpen(true);
+          setOpen(true, true);
         }
       },
       cleanup() {
@@ -666,7 +683,7 @@ function SidebarRail({
       finish(finalWidth, moved) {
         suppressClickRef.current = moved;
         commitSidebarWidth(wrapper, options, finalWidth);
-        if (moved && collapsePending) setOpen(false);
+        if (moved && collapsePending) setOpen(false, true);
       },
       cleanup() {
         if (canCollapse) {

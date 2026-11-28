@@ -13,6 +13,8 @@ import {
   usePreviewPanelInlineSize,
 } from "~/hooks/usePreviewPanelInlineSize";
 import { RESIZABLE_WIDTH_PROPERTY } from "~/hooks/useResizableWidth";
+import { useCrossfadedLayout } from "~/lib/layoutCrossfade";
+import { usePanelAnimationSettings } from "~/panelAnimations";
 import { canReturnFocusTo, workspaceAreaProps } from "../../lib/workspaceFocus";
 import { cn } from "~/lib/utils";
 
@@ -80,6 +82,18 @@ function PreviewPanelShellFrame(
   const focusOrigin = useRef<HTMLElement | null>(null);
   const lastBlurred = useRef<EventTarget | null>(null);
   const { width, handlers, observeRow } = props.inlineSize;
+  // The width follows `open` inside the cross-fade of the row beside the panel. A panel that
+  // mounts open starts closed, so opening it is a change the cross-fade can show.
+  const { active: animated } = usePanelAnimationSettings();
+  const layoutOpen = useCrossfadedLayout(
+    open,
+    animated && collapsible,
+    (next) => ({
+      content: hostRef.current?.parentElement ?? null,
+      motion: next ? "panel-enter" : "panel-exit",
+    }),
+    false,
+  );
   // Width animates only for an open or close. Any other width change disables
   // the transition in the same commit that changes the width, so the browser
   // never starts one; the next open or close re-enables it in its own commit,
@@ -158,7 +172,7 @@ function PreviewPanelShellFrame(
       {...(props.workspaceArea ? panelArea : {})}
       data-workspace-focus-key={props.workspaceFocusKey}
       data-workspace-unavailable={collapsible && !open ? "true" : undefined}
-      data-layout-resize-panel={isInline ? "" : undefined}
+      data-layout-crossfade-panel={collapsible && layoutOpen ? "" : undefined}
       onMouseDown={props.onMouseDown}
       onMouseUp={props.onMouseUp}
       className={cn(
@@ -180,7 +194,7 @@ function PreviewPanelShellFrame(
               [RESIZABLE_WIDTH_PROPERTY]: `${width}px`,
               width: maximized
                 ? "100%"
-                : collapsible && !open
+                : collapsible && !layoutOpen
                   ? "0px"
                   : `var(${RESIZABLE_WIDTH_PROPERTY})`,
               transitionDuration: suppressWidthTransition ? "0ms" : undefined,
