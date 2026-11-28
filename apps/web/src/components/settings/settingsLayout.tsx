@@ -246,14 +246,19 @@ export function SettingsSection({
           className="flex min-h-7 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 sm:px-4"
         >
           <div className="flex min-w-0 items-center gap-1">
-            <h2 className="flex min-h-7 items-center gap-2 text-sm font-normal text-foreground/70">
+            <h2 className="flex min-h-7 min-w-0 items-center gap-2 text-sm font-normal text-foreground/70">
               {icon}
               {title}
             </h2>
             {titleAction}
           </div>
           {headerAction ? (
-            <div className="flex min-h-7 min-w-7 items-center justify-end">{headerAction}</div>
+            <div
+              data-settings-header-actions
+              className="flex min-h-7 min-w-7 shrink-0 items-center justify-end gap-1.5"
+            >
+              {headerAction}
+            </div>
           ) : null}
         </div>
       )}
@@ -261,6 +266,25 @@ export function SettingsSection({
         {children}
       </SettingsGroup>
     </section>
+  );
+}
+
+/**
+ * A muted line inside a card, padded like a row: a list summary, "N more",
+ * or why a list is partial.
+ */
+export function SettingsNote({ className, ...props }: ComponentPropsWithoutRef<"p">) {
+  return (
+    <p {...props} className={cn("px-3 py-2.5 text-xs text-muted-foreground sm:px-4", className)} />
+  );
+}
+
+/** A page whose sections can't show yet: one status line where they would be. */
+export function SettingsPageMessage({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="px-3 text-sm text-muted-foreground sm:px-4">
+      {children}
+    </p>
   );
 }
 
@@ -279,7 +303,10 @@ export function SettingsUnavailableGroup({
         <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-warning" />
         <p>{message}</p>
       </div>
-      <div className="[&_h3]:opacity-64 [&_p]:opacity-64">{children}</div>
+      {/* One disabled treatment: titles drop to the description's muted color. */}
+      <div className="[&_h3]:text-muted-foreground [&>*+*]:border-t [&>*+*]:border-border/50 [&>[data-slot=settings-row]]:rounded-none">
+        {children}
+      </div>
     </div>
   );
 }
@@ -535,10 +562,10 @@ export function SettingsRow({
         className,
       )}
     >
-      <div className="flex flex-col gap-3 @min-[32rem]/settings-row:grid @min-[32rem]/settings-row:grid-cols-[minmax(0,1fr)_auto] @min-[32rem]/settings-row:items-center @min-[32rem]/settings-row:gap-8">
+      <div className="flex flex-col gap-3 @min-[32rem]/settings-row:grid @min-[32rem]/settings-row:grid-cols-[minmax(0,1fr)_minmax(10rem,auto)] @min-[32rem]/settings-row:items-center @min-[32rem]/settings-row:gap-8">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex min-h-5 items-center gap-1.5">
-            <h3 className="text-sm font-medium text-foreground">{title}</h3>
+            <h3 className="min-w-0 text-sm font-medium text-foreground">{title}</h3>
             {renderedInheritance ? (
               <span
                 className={cn(
@@ -656,10 +683,13 @@ export function SettingsPageContainer({
       onTargetHandled={clearTargetHash}
     >
       <div
-        className="topbar-scroll-fade scrollbar-gutter-both flex-1 overflow-y-auto"
+        className="scroll-fade-y scrollbar-gutter-both flex-1 overflow-x-hidden overflow-y-auto"
         data-settings-page-scroll
       >
-        <WorkspacePageContainer width={width} className={cn("gap-8", className)}>
+        <WorkspacePageContainer
+          width={width}
+          className={cn("@container/settings-page gap-8", className)}
+        >
           <SettingsScopeSentence />
           {children}
         </WorkspacePageContainer>

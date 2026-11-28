@@ -487,7 +487,11 @@ function AgentFeedbackRow() {
             if (mode !== null) updateSettings({ agentFeedback: { mode } });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Agent feedback")}>
+          <SelectTrigger
+            size="sm"
+            className="w-full @min-[32rem]/settings-row:w-56"
+            aria-label={gt("Agent feedback")}
+          >
             <SelectValue>
               {(mode: AgentFeedbackMode | null) =>
                 mode === null ? gt("Mixed") : m(AGENT_FEEDBACK_MODE_LABELS[mode])

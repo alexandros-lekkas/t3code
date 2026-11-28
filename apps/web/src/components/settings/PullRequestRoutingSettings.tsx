@@ -1,3 +1,4 @@
+import { SettingsNote } from "./settingsLayout";
 import { useAtomValue } from "@effect/atom-react";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts";
 import {
@@ -80,13 +81,13 @@ export function PullRequestRoutingSettings({
         ) ?? gt("Off", { $context: "pull request routing permission" })
       }
     >
-      <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
+      <SettingsNote>
         <T>
           Machines you trust here can read PR data through each other's source control access.
           Enable both machines. Read and act may use broader permissions than the machine that owns
           them. This applies only to this device.
         </T>
-      </p>
+      </SettingsNote>
       {environments.map((environment) => (
         <EnvironmentRow
           key={environment.environmentId}

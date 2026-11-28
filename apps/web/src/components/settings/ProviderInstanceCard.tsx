@@ -1133,7 +1133,7 @@ export function ProviderInstanceCard({
             </p>
           ) : null}
           {onRunVersionAction && updateCommand ? (
-            <div className="flex items-center gap-2 text-3xs font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs font-normal text-muted-foreground">
               <span aria-hidden className="h-px flex-1 bg-border" />
               <T>or, update manually using</T>
               <span aria-hidden className="h-px flex-1 bg-border" />

@@ -44,8 +44,8 @@ function IssueRowImpl({
   return (
     <div
       className={cn(
-        "flex items-center rounded-md [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
-        selected ? "bg-accent" : "hover:bg-accent/60",
+        "flex items-center rounded-lg [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
+        selected ? "state-selected" : "state-hover",
       )}
     >
       <button

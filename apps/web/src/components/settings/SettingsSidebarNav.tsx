@@ -41,15 +41,15 @@ import { cn } from "../../lib/utils";
 import { BoatIcon } from "../Icons";
 import { Button } from "../ui/button";
 import { Kbd } from "../ui/kbd";
+import { SidebarContent, SidebarFooter, SidebarGroup, SidebarInput } from "../ui/sidebar";
 import {
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarInput,
-} from "../ui/sidebar";
+  SETTINGS_NAV_ICON_CLASS_NAME,
+  SETTINGS_NAV_LIST_CLASS_NAME,
+  SettingsNavGroupHeader,
+  SettingsNavRowSubtitle,
+  SettingsNavSearchField,
+  settingsNavRowClassName,
+} from "./settingsNavPieces";
 import { scrollToSettingsTarget } from "./settingsLayout";
 import {
   searchSettings,
@@ -132,11 +132,6 @@ const SETTINGS_DETAIL_PAGE_PARENTS: Readonly<Record<string, SettingsPath>> = {
 // Attached only to the highlighted result, so it runs whenever the highlight lands on a row.
 function scrollResultIntoView(row: HTMLElement | null) {
   row?.scrollIntoView({ block: "nearest" });
-}
-
-function SettingsSectionIcon({ to }: { to: SettingsPath }) {
-  const Icon = SETTINGS_SECTION_ICONS[to];
-  return <Icon className="size-4 h-5 shrink-0 text-(--sidebar-icon-color)" />;
 }
 
 export function SettingsSidebarNav({ pathname }: { pathname: string }) {
@@ -269,7 +264,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
       {...navArea}
       role="navigation"
       className={cn(
-        "flex w-60 shrink-0 flex-col border-e bg-sidebar text-sidebar-foreground max-md:w-14",
+        "flex w-60 shrink-0 flex-col border-e border-sidebar-border/60 bg-sidebar text-sidebar-foreground max-md:w-14",
         compactSearchOpen &&
           "max-md:absolute max-md:inset-y-0 max-md:start-0 max-md:z-10 max-md:w-full",
       )}
@@ -277,13 +272,11 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
       <SidebarContent className="overflow-x-hidden">
         <SidebarGroup>
           <div className="flex flex-col gap-2">
-            <div
-              className={cn(
-                "flex h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
-                !compactSearchOpen && "max-md:hidden",
-              )}
-            >
-              <SearchIcon className="size-4 shrink-0 text-sidebar-muted-foreground/80" />
+            <SettingsNavSearchField className={cn(!compactSearchOpen && "max-md:hidden")}>
+              <SearchIcon
+                aria-hidden
+                className="size-4 shrink-0 text-(--sidebar-icon-color,var(--icon-muted))"
+              />
               {/* Native search inputs clear on Escape even during IME composition. */}
               <SidebarInput
                 ref={searchInputRef}
@@ -312,24 +305,26 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                 }
                 className="min-w-0 flex-1"
               />
-              {isSearching ? (
-                <Button
-                  type="button"
-                  size="icon-micro"
-                  variant="ghost-muted"
-                  className="shrink-0"
-                  aria-label={gt("Clear settings search")}
-                  onClick={() => {
-                    clearSearch();
-                    searchInputRef.current?.focus();
-                  }}
-                >
-                  <XIcon className="size-3" />
-                </Button>
-              ) : (
-                <Kbd>/</Kbd>
-              )}
-            </div>
+              {/* The clear button and the shortcut hint share one 28px slot. */}
+              <div className="grid size-7 shrink-0 place-items-center">
+                {isSearching ? (
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost-muted"
+                    aria-label={gt("Clear settings search")}
+                    onClick={() => {
+                      clearSearch();
+                      searchInputRef.current?.focus();
+                    }}
+                  >
+                    <XIcon className="size-3.5" />
+                  </Button>
+                ) : (
+                  <Kbd>/</Kbd>
+                )}
+              </div>
+            </SettingsNavSearchField>
             {isSearching && results.length === 0 ? (
               <p
                 role="status"
@@ -339,98 +334,117 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
               </p>
             ) : null}
             {isSearching ? (
-              <SidebarMenu
+              <ul
                 id={hasResults ? "settings-search-results" : undefined}
                 role={hasResults ? "listbox" : undefined}
                 aria-label={hasResults ? gt("Settings search results") : undefined}
+                className={SETTINGS_NAV_LIST_CLASS_NAME}
               >
-                {results.map((item, index) => (
-                  <SidebarMenuItem
-                    key={item.id}
-                    role="presentation"
-                    ref={index === activeResultIndex ? scrollResultIntoView : undefined}
-                  >
-                    <SidebarMenuButton
-                      id={`settings-search-result-${item.id}`}
-                      role="option"
-                      aria-selected={index === activeResultIndex}
-                      tabIndex={-1}
-                      size="sm"
-                      isActive={index === activeResultIndex}
-                      className="h-auto min-h-10 items-start"
-                      onMouseMove={() => setActiveResultIndex(index)}
-                      onClick={() => handleSearchResultClick(item)}
+                {results.map((item, index) => {
+                  const Icon = SETTINGS_SECTION_ICONS[item.to];
+                  return (
+                    <li
+                      key={item.id}
+                      role="presentation"
+                      className="list-none"
+                      ref={index === activeResultIndex ? scrollResultIntoView : undefined}
                     >
-                      <SettingsSectionIcon to={item.to} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-sidebar-foreground">
-                          {m(item.title)}
-                        </span>
-                        <span className="block truncate text-2xs text-sidebar-muted-foreground/75">
-                          {m(SETTINGS_SECTION_LABELS[item.to])}
-                        </span>
-                      </span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            ) : (
-              <div className="flex flex-col gap-4">
-                {compactSearchOpen ? null : (
-                  <SidebarMenu className="md:hidden">
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        aria-label={gt("Search settings")}
-                        onClick={() => setCompactSearchOpen(true)}
+                      <button
+                        type="button"
+                        id={`settings-search-result-${item.id}`}
+                        role="option"
+                        aria-selected={index === activeResultIndex}
+                        tabIndex={-1}
+                        className={settingsNavRowClassName({
+                          selected: index === activeResultIndex,
+                          lines: 2,
+                        })}
+                        onMouseMove={() => setActiveResultIndex(index)}
+                        onClick={() => handleSearchResultClick(item)}
                       >
-                        <SearchIcon />
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  </SidebarMenu>
+                        <span className="flex min-w-0 flex-1 flex-col justify-center">
+                          <span className="flex min-w-0 items-center gap-2 text-sm">
+                            <Icon className={SETTINGS_NAV_ICON_CLASS_NAME} />
+                            <span className="min-w-0 flex-1 truncate text-foreground">
+                              {m(item.title)}
+                            </span>
+                          </span>
+                          <SettingsNavRowSubtitle>
+                            <span className="min-w-0 flex-1 truncate">
+                              {m(SETTINGS_SECTION_LABELS[item.to])}
+                            </span>
+                          </SettingsNavRowSubtitle>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="flex flex-col gap-(--sidebar-row-gap)">
+                {compactSearchOpen ? null : (
+                  <button
+                    type="button"
+                    aria-label={gt("Search settings")}
+                    className={settingsNavRowClassName({
+                      selected: false,
+                      className: "justify-center px-0 md:hidden",
+                    })}
+                    onClick={() => setCompactSearchOpen(true)}
+                  >
+                    <SearchIcon className={SETTINGS_NAV_ICON_CLASS_NAME} />
+                  </button>
                 )}
-                <div onKeyDown={handleSettingsSectionKeyDown} className="flex flex-col gap-4">
+                <div
+                  onKeyDown={handleSettingsSectionKeyDown}
+                  className="flex flex-col gap-(--sidebar-row-gap)"
+                >
                   {navGroups.map((group, index) => (
                     <div
                       key={group.heading}
-                      className="flex flex-col gap-1 max-md:border-t max-md:border-sidebar-border max-md:pt-4 max-md:first:border-t-0 max-md:first:pt-0"
+                      className="flex flex-col gap-(--sidebar-row-gap) not-first:mt-(--sidebar-group-gap) max-md:border-t max-md:border-sidebar-border/60 max-md:pt-3 max-md:first:border-t-0 max-md:first:pt-0"
                     >
-                      <h3
+                      <SettingsNavGroupHeader
                         id={`settings-nav-group-${index}`}
-                        className={cn(
-                          "px-2 text-xs font-medium text-sidebar-muted-foreground/60",
-                          group.headingHidden ? "sr-only" : !compactSearchOpen && "max-md:sr-only",
-                        )}
+                        hidden={group.headingHidden === true}
+                        className={compactSearchOpen ? undefined : "max-md:sr-only"}
                       >
                         {m(group.heading)}
-                      </h3>
+                      </SettingsNavGroupHeader>
                       {/* The heading stays outside the group it names so NVDA does not read the name twice. */}
                       <div role="group" aria-labelledby={`settings-nav-group-${index}`}>
-                        <SidebarMenu>
+                        <ul className={SETTINGS_NAV_LIST_CLASS_NAME}>
                           {group.paths.map((to) => {
                             const Icon = SETTINGS_SECTION_ICONS[to];
                             const isActive = activePath === to || activePath.startsWith(`${to}/`);
                             return (
-                              <SidebarMenuItem key={to}>
-                                <SidebarMenuButton
+                              <li key={to} className="list-none">
+                                <button
+                                  type="button"
                                   data-settings-section={to}
                                   aria-current={isActive ? "page" : undefined}
-                                  isActive={isActive}
+                                  className={settingsNavRowClassName({
+                                    selected: isActive,
+                                    className:
+                                      !compactSearchOpen && "max-md:justify-center max-md:px-0",
+                                  })}
                                   onClick={() => handleSectionClick(to)}
                                 >
-                                  <Icon />
+                                  <Icon className={SETTINGS_NAV_ICON_CLASS_NAME} />
                                   <span
                                     className={cn(
-                                      "truncate font-normal",
+                                      "min-w-0 flex-1 truncate text-sm",
+                                      isActive ? "text-foreground" : "text-foreground/80",
                                       !compactSearchOpen && "max-md:sr-only",
                                     )}
                                   >
                                     {m(SETTINGS_NAV_LABELS[to])}
                                   </span>
-                                </SidebarMenuButton>
-                              </SidebarMenuItem>
+                                </button>
+                              </li>
                             );
                           })}
-                        </SidebarMenu>
+                        </ul>
                       </div>
                     </div>
                   ))}

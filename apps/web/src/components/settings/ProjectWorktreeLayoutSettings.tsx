@@ -19,7 +19,7 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { WORKTREE_LAYOUT_COMMAND_LABELS } from "../WorktreeLayoutApprovalDialogHost";
-import { SettingsRow, SettingsSection } from "./settingsLayout";
+import { SettingsRow, SettingsSection, SettingsNote } from "./settingsLayout";
 
 const COMMAND_TITLES: Record<WorktreeLayoutCommandKind, string> = {
   create: msg("Create command"),
@@ -116,7 +116,7 @@ function CheckoutWorktreeLayout({
 
   return (
     <SettingsSection id="project-worktree-layout" title={gt("Worktree layout")}>
-      <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
+      <SettingsNote>
         {policyDenial ?? (
           <T>
             This project's <code>t3.json</code> sets up worktree threads with its own commands. They
@@ -129,7 +129,7 @@ function CheckoutWorktreeLayout({
             {member.environmentLabel ?? gt("Environment")} · {member.workspaceRoot}
           </span>
         ) : null}
-      </p>
+      </SettingsNote>
       {commands.map((command) => (
         <SettingsRow
           key={command.kind}

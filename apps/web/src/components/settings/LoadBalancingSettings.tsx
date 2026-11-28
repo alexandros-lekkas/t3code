@@ -1,3 +1,4 @@
+import { SettingsNote } from "./settingsLayout";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages } from "gt-react";
 
@@ -85,12 +86,12 @@ export function LoadBalancingSettings({
         />
       }
     >
-      <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
+      <SettingsNote>
         <T>
           New threads in shared projects start on the machine with the most free CPU and memory,
           weighted by each machine's preference.
         </T>
-      </p>
+      </SettingsNote>
       {environments.map((environment) => (
         <EnvironmentRow
           key={environment.environmentId}

@@ -281,7 +281,7 @@ export function AppearanceSettingsPanel() {
             ) : null
           }
           control={
-            <div className="w-full sm:w-40">
+            <div className="w-full @min-[32rem]/settings-row:w-56">
               <Select
                 value={settings.chatWidth}
                 onValueChange={(value) => {
@@ -317,7 +317,7 @@ export function AppearanceSettingsPanel() {
             ) : null
           }
           control={
-            <div className="w-full sm:w-40">
+            <div className="w-full @min-[32rem]/settings-row:w-56">
               <Select
                 value={settings.htmlPreviewWidth}
                 onValueChange={(value) => {
@@ -360,7 +360,7 @@ export function AppearanceSettingsPanel() {
             ) : null
           }
           control={
-            <div className="w-full sm:w-40">
+            <div className="w-full @min-[32rem]/settings-row:w-56">
               <Select
                 value={settings.effortDisplay}
                 onValueChange={(value) => {
@@ -497,7 +497,7 @@ export function AppearanceSettingsPanel() {
               >
                 <SelectTrigger
                   size="sm"
-                  className="w-full sm:w-40"
+                  className="w-full @min-[32rem]/settings-row:w-56"
                   aria-label={gt("Environment identification")}
                 >
                   <SelectValue>{environmentIdentificationLabel}</SelectValue>

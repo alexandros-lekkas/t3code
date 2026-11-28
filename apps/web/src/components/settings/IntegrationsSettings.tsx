@@ -533,7 +533,7 @@ function BrowserZoomSetting({ disabled }: { readonly disabled: boolean }) {
         >
           <SelectTrigger
             size="sm"
-            className="w-full sm:w-40"
+            className="w-full @min-[32rem]/settings-row:w-56"
             aria-label={gt("Default browser zoom")}
           >
             <SelectValue>{zoomLabel(zoomFactor)}</SelectValue>
@@ -583,7 +583,7 @@ function BrowserAppearanceSetting({ disabled }: { readonly disabled: boolean }) 
         >
           <SelectTrigger
             size="sm"
-            className="w-full sm:w-40"
+            className="w-full @min-[32rem]/settings-row:w-56"
             aria-label={gt("Default browser appearance")}
           >
             <SelectValue>{m(APPEARANCE_LABELS[appearance])}</SelectValue>
@@ -679,7 +679,7 @@ function BrowserRecordingFrameRateSetting({ disabled }: { readonly disabled: boo
         >
           <SelectTrigger
             size="sm"
-            className="w-full sm:w-40"
+            className="w-full @min-[32rem]/settings-row:w-56"
             aria-label={gt("Browser recording frame rate")}
           >
             <SelectValue>{frameRate} fps</SelectValue>
@@ -734,7 +734,11 @@ function BrowserLinkTargetSetting({ disabled }: { readonly disabled: boolean }) 
             }
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Open links in")}>
+          <SelectTrigger
+            size="sm"
+            className="w-full @min-[32rem]/settings-row:w-56"
+            aria-label={gt("Open links in")}
+          >
             <SelectValue>{m(LINK_TARGET_LABELS[linkTarget])}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -797,7 +801,11 @@ function BrowserSearchEngineSetting() {
               }
             }}
           >
-            <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Search engine")}>
+            <SelectTrigger
+              size="sm"
+              className="w-full @min-[32rem]/settings-row:w-56"
+              aria-label={gt("Search engine")}
+            >
               <SelectValue>{m(SEARCH_ENGINE_LABELS[engine])}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>

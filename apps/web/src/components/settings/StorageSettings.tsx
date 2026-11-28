@@ -34,7 +34,7 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
 } from "../ui/number-field";
-import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
+import { SettingResetButton, SettingsRow, SettingsSection, SettingsNote } from "./settingsLayout";
 import { DatabaseStorageNotice } from "./DatabaseStorageNotice";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
@@ -368,7 +368,7 @@ function CleanupResults({
         );
       })}
       {report.omittedCount > 0 && (
-        <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
+        <SettingsNote>
           {gt(
             "{omitted, plural, one {{environment}: {count} more results.} other {{environment}: {count} more results.}}",
             {
@@ -377,14 +377,14 @@ function CleanupResults({
               count: report.omittedCount.toLocaleString(),
             },
           )}
-        </p>
+        </SettingsNote>
       )}
       {report.entries.length === 0 && report.omittedCount === 0 && (
-        <p className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">
+        <SettingsNote>
           <T>
             <Var>{environmentLabel}</Var>: Nothing needed cleanup.
           </T>
-        </p>
+        </SettingsNote>
       )}
     </>
   );

@@ -432,7 +432,7 @@ export function BackgroundActivitySettingsRow() {
           >
             <SelectTrigger
               size="sm"
-              className="w-full sm:w-40"
+              className="w-full @min-[32rem]/settings-row:w-56"
               aria-label={gt("Background activity profile")}
             >
               <SelectValue>
