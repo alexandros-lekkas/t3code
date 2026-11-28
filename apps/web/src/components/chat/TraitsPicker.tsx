@@ -23,8 +23,8 @@ import {
   normalizeModelSlug,
 } from "@t3tools/shared/model";
 import { msg, T, useMessages } from "gt-react";
-import { memo } from "react";
-import { ChevronDownIcon, GaugeIcon } from "lucide-react";
+import { memo, type ReactNode } from "react";
+import { BrainIcon } from "lucide-react";
 import {
   Menu,
   MenuGroup,
@@ -40,7 +40,14 @@ import { m, type MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
+import {
+  ComposerControl,
+  ComposerControlChevron,
+  ComposerControlIcon,
+  composerControlGapClassName,
+  type ComposerControlSize,
+} from "./ComposerControl";
+import { useComposerMenuProps } from "./composerEventScope";
 import { useComposerMenuState } from "./useComposerMenuState";
 
 type ProviderOptions = ReadonlyArray<ProviderOptionSelection>;
@@ -506,12 +513,19 @@ export const TraitsPicker = memo(function TraitsPicker({
   size = "sm",
   hidden = false,
   disabled = false,
+  isComposerOwned = false,
+  triggerContent,
   ...props
 }: TraitsSelectionInput & {
   size?: ComposerControlSize;
   hidden?: boolean;
   disabled?: boolean;
+  /** The composer's own picker: its menu stays inside the composer's event scope. */
+  isComposerOwned?: boolean;
+  /** Shown in place of the label text; the label still names the control. */
+  triggerContent?: ReactNode;
 }) {
+  const composerFloatingLayerProps = useComposerMenuProps();
   const [isMenuOpen, setIsMenuOpen] = useComposerMenuState(hidden || disabled);
   const traits = useTraitsSelection(props);
   const resolve = useMessages();
@@ -561,32 +575,30 @@ export const TraitsPicker = memo(function TraitsPicker({
           }
         >
           {isCodexStyle ? (
+            // The label truncates itself; clipping the wrapper too would cut off
+            // the chevron, whose negative end margin overhangs the wrapper edge.
             <span
-              className={cn(
-                "flex min-w-0 w-full items-center",
-                size === "xs" ? "gap-1" : "gap-1.5",
-              )}
+              className={cn("flex min-w-0 w-full items-center", composerControlGapClassName(size))}
             >
-              <ComposerControlIcon icon={GaugeIcon} size={size} />
-              <span data-composer-control-label className="min-w-0 truncate">
-                {triggerLabel}
-              </span>
+              <ComposerControlIcon icon={BrainIcon} size={size} />
+              {triggerContent ?? (
+                <span data-composer-control-label className="min-w-0 truncate">
+                  {triggerLabel}
+                </span>
+              )}
+              <ComposerControlChevron size={size} />
             </span>
           ) : (
             <>
-              <ComposerControlIcon icon={GaugeIcon} size={size} />
-              <span data-composer-control-label>{triggerLabel}</span>
+              <ComposerControlIcon icon={BrainIcon} size={size} />
+              {triggerContent ?? <span data-composer-control-label>{triggerLabel}</span>}
+              <ComposerControlChevron size={size} />
             </>
           )}
-          <ChevronDownIcon
-            aria-hidden="true"
-            data-composer-control-chevron
-            className="size-3.5 opacity-50"
-          />
         </TooltipTrigger>
         <TooltipPopup side="top">{triggerLabel}</TooltipPopup>
       </Tooltip>
-      <MenuPopup align="start">
+      <MenuPopup align="start" {...(isComposerOwned ? composerFloatingLayerProps : {})}>
         <TraitsMenuContent {...props} />
       </MenuPopup>
     </Menu>

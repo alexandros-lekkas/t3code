@@ -73,7 +73,7 @@ import {
 } from "./ThreadStatusIndicators";
 
 import { ComboboxItem, ComboboxTrigger } from "./ui/combobox";
-import { ComposerControl } from "./chat/ComposerControl";
+import { ComposerControl, ComposerControlChevron } from "./chat/ComposerControl";
 import { MiddleTruncate } from "./ui/middle-truncate";
 import { BranchPicker, BranchPickerRefItem } from "./BranchPicker";
 import { stackedThreadToast, toastManager } from "./ui/toast";
@@ -915,7 +915,7 @@ export function BranchToolbarBranchSelector({
             <GitBranchIcon
               className={cn(
                 "size-3 shrink-0",
-                displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
+                displayMode === "panel" ? THREAD_DETAILS_PANEL_ICON_CLASS : "opacity-70",
               )}
             />
             <ComposerContextLabel displayMode={displayMode}>
@@ -926,6 +926,7 @@ export function BranchToolbarBranchSelector({
                 aria-hidden
               />
             </ComposerContextLabel>
+            {displayMode !== "panel" ? <ComposerControlChevron size="xs" /> : null}
           </ComboboxTrigger>
         </span>
         {displayMode === "panel" ? (

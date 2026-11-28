@@ -29,16 +29,18 @@ import {
   ComposerPickerFooter,
   describeComposerEffort,
 } from "./ComposerModelEffort";
+import { TraitsPicker } from "./TraitsPicker";
+import { TraitsPicker } from "./TraitsPicker";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
- * permissions), mode controls and the overflow menu for blocks that do not fit. Rendered in the
- * expanded footer or the resting controls host.
+ * permissions), the effort control, mode controls and the overflow menu for blocks that do not
+ * fit. Rendered in the expanded footer or the resting controls host.
  */
-// Model and effort share one trigger; it stays filled while its popup is open.
-const MODEL_TRIGGER_STATES = "data-popup-open:bg-accent data-popup-open:text-foreground";
+// The model trigger stays filled while its popup is open.
+const MODEL_TRIGGER_STATES = "data-popup-open:state-selected";
 
 export function ComposerControlsBar(props: {
   environmentId: EnvironmentId;
@@ -164,25 +166,57 @@ export function ComposerControlsBar(props: {
     promptUltrathink,
     onPromptEdit,
   });
-  const effort = describeComposerEffort(traitsInput, props.effortDisplay, controlSize, m);
-  const restingBlockDefs = showModeBlock
-    ? [
-        {
-          id: "mode",
-          content: (
-            <ComposerFooterModeControls
-              runtimeMode={compatibleRuntimeMode}
-              runtimeModeOptions={compatibleRuntimeModeOptions}
-              size={controlSize}
-              hidden={composerControlsHidden || restingHiddenBlockCount > 0}
-              accessDisplay={accessDisplay}
-              emphasized={!accessMatchesDefault}
-              onRuntimeModeChange={handleRuntimeModeChange}
-            />
-          ),
-        },
-      ]
-    : [];
+  // The expanded footer gives effort its own control beside the model. The collapsed strip
+  // has no room for one, so there the model trigger carries the level.
+  const effortHasOwnControl = !composerControlsCollapsed;
+  const effort = describeComposerEffort(
+    traitsInput,
+    props.effortDisplay,
+    controlSize,
+    m,
+    effortHasOwnControl,
+  );
+  const showEffortBlock = effortHasOwnControl && traitsInput !== null && effort.detail !== null;
+  // Blocks fold from the end: the permissions chip first, then effort. The model picker still
+  // lists the levels, so a folded effort control needs no place in the overflow menu.
+  const effortBlockHidden = measuredHiddenBlockCount > (showModeBlock ? 1 : 0);
+  const restingBlockDefs = [
+    ...(showEffortBlock
+      ? [
+          {
+            id: "traits",
+            content: (
+              <TraitsPicker
+                {...traitsInput}
+                isComposerOwned
+                size={controlSize}
+                hidden={composerControlsHidden || effortBlockHidden}
+                triggerContent={effort.suffix ?? undefined}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(showModeBlock
+      ? [
+          {
+            id: "mode",
+            content: (
+              <ComposerFooterModeControls
+                runtimeMode={compatibleRuntimeMode}
+                runtimeModeOptions={compatibleRuntimeModeOptions}
+                size={controlSize}
+                hidden={composerControlsHidden || restingHiddenBlockCount > 0}
+                accessDisplay={accessDisplay}
+                emphasized={!accessMatchesDefault}
+                onRuntimeModeChange={handleRuntimeModeChange}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+  const hiddenBlockCount = Math.min(measuredHiddenBlockCount, restingBlockDefs.length);
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
   const composerModelPicker = (
     <ComposerModelPicker
@@ -219,7 +253,7 @@ export function ComposerControlsBar(props: {
         MODEL_TRIGGER_STATES,
         composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
       )}
-      triggerSuffix={effort.suffix}
+      triggerSuffix={effortHasOwnControl ? null : effort.suffix}
       triggerDetail={effort.detail}
       triggerShortcuts={
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
@@ -269,7 +303,7 @@ export function ComposerControlsBar(props: {
 
       <>
         {restingBlockDefs.map((def, index) => {
-          const hidden = index >= restingBlockDefs.length - restingHiddenBlockCount;
+          const hidden = index >= restingBlockDefs.length - hiddenBlockCount;
           return (
             <div
               key={def.id}
@@ -280,8 +314,10 @@ export function ComposerControlsBar(props: {
               aria-hidden={hidden || undefined}
               inert={hidden || undefined}
               className={cn(
-                "flex w-max min-w-max shrink-0 items-center gap-1",
-                hidden && "pointer-events-none invisible absolute",
+                // A block coming back out of overflow fades in; folding is immediate so
+                // nothing overlaps while the row tightens.
+                "flex w-max min-w-max shrink-0 items-center gap-1 transition-opacity duration-(--motion-duration-fast) ease-out",
+                hidden && "pointer-events-none invisible absolute opacity-0",
                 index >= restingBlockDefs.length - iconOnlyBlockCount &&
                   "[&_[data-composer-control-label]]:pointer-events-none [&_[data-composer-control-label]]:invisible [&_[data-composer-control-label]]:absolute [&_[data-composer-control-label]]:w-max [&_[data-composer-control-label]]:max-w-none [&_[data-composer-control-compact-icon]]:[visibility:inherit] [&_[data-composer-control-compact-icon]]:relative",
               )}
@@ -295,8 +331,9 @@ export function ComposerControlsBar(props: {
           aria-hidden={hiddenRestingBlockIds.length === 0 || undefined}
           inert={hiddenRestingBlockIds.length === 0 || undefined}
           className={cn(
-            "min-w-0 shrink-0",
-            hiddenRestingBlockIds.length === 0 && "pointer-events-none invisible absolute",
+            "min-w-0 shrink-0 transition-opacity duration-(--motion-duration-fast) ease-out",
+            hiddenRestingBlockIds.length === 0 &&
+              "pointer-events-none invisible absolute opacity-0",
           )}
         >
           <CompactComposerControlsMenu
