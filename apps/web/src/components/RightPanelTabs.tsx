@@ -47,6 +47,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  PanelRight,
   FileDiff,
   Files,
   Globe2,
@@ -93,7 +94,6 @@ import {
 } from "~/components/ui/menu";
 import { useBrowserDefaults } from "~/browser/browserDefaults";
 import { ScrollArea } from "~/components/ui/scroll-area";
-import { PanelTabCloseButton } from "~/components/ui/panel-tab-close-button";
 import { faviconUrlForOrigin } from "@t3tools/shared/favicon";
 import { useTheme } from "~/hooks/useTheme";
 import { useDeviceState } from "~/state/device";
@@ -112,6 +112,7 @@ import { previewBridge } from "./preview/previewBridge";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { preventThumbButtonFocus, takeThumbButtonNavigation } from "./preview/thumbButtons";
 import { PierreEntryIcon } from "./chat/PierreEntryIcon";
+import { PanelTab } from "./PanelTab";
 import { resolvePullRequestState } from "./pullRequest/pullRequestPresentation";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
@@ -236,6 +237,12 @@ type TabContextMenuAction =
   | "close-all";
 
 const TAB_SCROLL_EDGE_TOLERANCE = 1;
+const SURFACES_WITH_TOOLBAR: ReadonlySet<RightPanelSurface["kind"]> = new Set([
+  "preview",
+  "file",
+  "files",
+  "diff",
+]);
 const TAB_DRAG_MODIFIERS = [restrictToHorizontalAxis, restrictToFirstScrollableAncestor];
 
 function tabScrollViewport(root: HTMLDivElement | null): HTMLDivElement | null {
@@ -503,11 +510,15 @@ function RightPanelEmptyState(props: {
       aria-label={gt("Open a surface")}
       data-surface-launcher-keys={availableActions.map((action) => action.shortcut).join("")}
       className={cn(
-        "scrollbar-gutter-both flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6 outline-none",
-        "pb-(--workspace-topbar-height)",
+        // Optically centred like Cogenly's empty states: unequal spacers lift the block
+        // about 6% above the true centre.
+        "scroll-fade-y scrollbar-gutter-both flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 outline-none reveal-motion before:grow-11 after:grow-14",
       )}
     >
-      <div className="w-full max-w-xs py-6">
+      <div className="w-full max-w-xs shrink-0 py-8">
+        <div aria-hidden className="mb-2.5 flex justify-center text-muted-foreground opacity-65">
+          <PanelRight className="size-5" />
+        </div>
         <h3 className="mb-3 text-center font-medium text-foreground text-sm">
           <T>Open a surface</T>
         </h3>
@@ -528,8 +539,8 @@ function RightPanelEmptyState(props: {
                   type="button"
                   onClick={action.onClick}
                   className={cn(
-                    "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
-                    isHighlighted(action) && "bg-accent/60",
+                    "interactive flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-menu text-foreground/80 outline-none group-hover:bg-state-hover group-hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&_svg]:text-muted-foreground",
+                    isHighlighted(action) && "bg-state-hover text-foreground",
                   )}
                 >
                   {actionIcon(action, "size-4")}
@@ -578,7 +589,7 @@ function RightPanelEmptyState(props: {
                   <div
                     tabIndex={0}
                     aria-disabled="true"
-                    className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm opacity-50"
+                    className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-md px-2.5 text-left text-menu text-foreground/80 opacity-50 [&_svg]:text-muted-foreground"
                   >
                     {actionIcon(action, "size-4")}
                     <span className="min-w-0 flex-1 truncate">{messages(action.label)}</span>
@@ -993,7 +1004,7 @@ function RightPanelTab(
   const sideChatState = sideChatTabState(sideChatShell);
   const content = (
     <>
-      <PanelTabCloseButton label={gt("Close {title}", { title })} onClick={() => onClose(surface)}>
+      <PanelTab.Icon label={gt("Close {title}", { title })} onClose={() => onClose(surface)}>
         <SurfaceIcon
           surface={surface}
           previewUrl={props.previewUrl}
@@ -1008,41 +1019,11 @@ function RightPanelTab(
             aria-hidden
           />
         ) : null}
-      </PanelTabCloseButton>
-      {audio === "none" || !audioRuntimeTabId ? null : (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                className="cursor-pointer flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
-                aria-label={
-                  audio === "muted"
-                    ? gt("Unmute {title}", { title })
-                    : gt("Mute {title}", { title })
-                }
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void previewBridge
-                    ?.setAudioMuted(audioRuntimeTabId, audio !== "muted")
-                    .catch(() => undefined);
-                }}
-              >
-                {audio === "muted" ? (
-                  <VolumeOffIcon className="size-3" />
-                ) : (
-                  <Volume2Icon className="size-3" />
-                )}
-              </button>
-            }
-          />
-          <TooltipPopup>{audio === "muted" ? gt("Unmute tab") : gt("Mute tab")}</TooltipPopup>
-        </Tooltip>
-      )}
+      </PanelTab.Icon>
       {props.renaming ? (
         <input
           aria-label={gt("Device tab name")}
-          className="w-24 min-w-0 rounded-sm bg-background px-1 outline-none ring-1 ring-inset ring-ring"
+          className="w-24 min-w-0 flex-1 rounded-sm bg-background px-1 outline-none ring-1 ring-inset ring-ring"
           defaultValue={title}
           ref={(element) => {
             element?.focus();
@@ -1063,12 +1044,10 @@ function RightPanelTab(
         <Tooltip>
           <TooltipTrigger
             render={
-              <button
-                type="button"
+              <PanelTab.Label
                 onDoubleClick={() => {
                   if (surface.kind === "device" && props.canRename) onStartRename(surface.id);
                 }}
-                className="cursor-pointer flex min-w-0 items-center"
                 aria-label={
                   sideChatState === null
                     ? undefined
@@ -1080,7 +1059,7 @@ function RightPanelTab(
                 onClick={() => onActivate(surface)}
               >
                 <span className="truncate">{title}</span>
-              </button>
+              </PanelTab.Label>
             }
           />
           <TooltipPopup>
@@ -1096,10 +1075,39 @@ function RightPanelTab(
           </TooltipPopup>
         </Tooltip>
       )}
+      {audio === "none" || !audioRuntimeTabId ? null : (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <PanelTab.Action
+                aria-label={
+                  audio === "muted"
+                    ? gt("Unmute {title}", { title })
+                    : gt("Mute {title}", { title })
+                }
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void previewBridge
+                    ?.setAudioMuted(audioRuntimeTabId, audio !== "muted")
+                    .catch(() => undefined);
+                }}
+              >
+                {audio === "muted" ? (
+                  <VolumeOffIcon className="size-3" />
+                ) : (
+                  <Volume2Icon className="size-3" />
+                )}
+              </PanelTab.Action>
+            }
+          />
+          <TooltipPopup>{audio === "muted" ? gt("Unmute tab") : gt("Mute tab")}</TooltipPopup>
+        </Tooltip>
+      )}
     </>
   );
   return (
-    <div
+    <PanelTab.Body
+      active={props.active}
       data-active-tab={props.active}
       onMouseDown={preventTabMiddleButtonDefault}
       onMouseUp={preventTabMiddleButtonDefault}
@@ -1109,16 +1117,13 @@ function RightPanelTab(
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "cursor-pointer group/tab flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs",
+        "max-w-36 shrink-0",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
-        props.active
-          ? "bg-accent text-foreground"
-          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
         isDragging && "relative z-10",
       )}
     >
       {content}
-    </div>
+    </PanelTab.Body>
   );
 }
 
@@ -1485,7 +1490,12 @@ export function RightPanelTabs(props: RightPanelTabsProps) {
     >
       <div
         className={cn(
-          "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 pl-2",
+          // Browser, file and diff surfaces open on a toolbar row with its own hairline, so the
+          // strip and that row read as one header; any other surface gets the strip's line.
+          "relative flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 border-b bg-background pl-2 transition-[border-color] duration-(--motion-duration-fast) ease-out",
+          focusedSurface !== undefined && SURFACES_WITH_TOOLBAR.has(focusedSurface.kind)
+            ? "border-transparent"
+            : "border-border/60",
           props.mode === "inline" && !props.layoutControls ? "pr-28" : "pr-3",
           ownsDesktopTitleBar && "drag-region",
           ownsDesktopTitleBar && "wco:pr-(--workspace-native-controls-inset)",
@@ -1557,7 +1567,7 @@ export function RightPanelTabs(props: RightPanelTabsProps) {
                   render={
                     <Button
                       aria-label={gt("Add panel surface")}
-                      className="shrink-0"
+                      className="ml-0.5 shrink-0"
                       size="icon-xs"
                       variant="ghost-muted"
                     />
@@ -1569,6 +1579,7 @@ export function RightPanelTabs(props: RightPanelTabsProps) {
                   align="start"
                   side="bottom"
                   sideOffset={6}
+                  className="min-w-48"
                   onKeyDownCapture={handleAddSurfaceMenuKeyDown}
                 >
                   {addSurfaceActions.map((action) => {

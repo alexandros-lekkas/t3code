@@ -1,9 +1,9 @@
 import {
-  PanelBottomIcon,
-  PanelRightIcon,
-  SquareMenuIcon,
+  ListTreeIcon,
   Maximize2Icon,
   Minimize2Icon,
+  PanelRightIcon,
+  SquareTerminalIcon,
 } from "lucide-react";
 import { useGT } from "gt-react";
 import { memo, type ReactNode, useLayoutEffect, useRef } from "react";
@@ -65,10 +65,10 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       pressed={threadPanelOpen}
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
       aria-label={gt("Toggle thread details panel")}
-      variant="ghost"
+      variant="ghost-muted"
       size="sm"
     >
-      <SquareMenuIcon className="size-4" />
+      <ListTreeIcon className="size-4.5" />
     </Toggle>
   );
   const threadPanelControl = (
@@ -102,11 +102,11 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
               pressed={terminalOpen}
               onPressedChange={onToggleTerminal}
               aria-label={gt("Toggle terminal drawer")}
-              variant="ghost"
+              variant="ghost-muted"
               size="sm"
               disabled={!terminalAvailable}
             >
-              <PanelBottomIcon className="size-4" />
+              <SquareTerminalIcon className="size-4.5" />
             </Toggle>
           </TooltipTrigger>
           <TooltipPopup side="bottom">
@@ -127,11 +127,11 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
               onPressedChange={onToggleRightPanel}
               aria-label={gt("Toggle right panel")}
               data-right-panel-toggle
-              variant="ghost"
+              variant="ghost-muted"
               size="sm"
               disabled={!rightPanelAvailable}
             >
-              <PanelRightIcon className="size-4" />
+              <PanelRightIcon className="size-4.5" />
             </Toggle>
           </TooltipTrigger>
           <TooltipPopup side="bottom">
@@ -165,13 +165,13 @@ export const RightPanelMaximizeControl = memo(function RightPanelMaximizeControl
             pressed={maximized}
             onPressedChange={onToggle}
             aria-label={label}
-            variant="ghost"
+            variant="ghost-muted"
             size="sm"
           >
             {maximized ? (
-              <Minimize2Icon className="size-4" />
+              <Minimize2Icon className="size-4.5" />
             ) : (
-              <Maximize2Icon className="size-4" />
+              <Maximize2Icon className="size-4.5" />
             )}
           </Toggle>
         }

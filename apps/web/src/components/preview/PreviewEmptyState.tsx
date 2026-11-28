@@ -1,7 +1,7 @@
 import { T } from "gt-react";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { parseUrl } from "@t3tools/shared/url";
-import { Globe, History, RadioTower } from "lucide-react";
+import { Globe } from "lucide-react";
 
 import type { BrowserHistoryEntry } from "~/browserHistoryStore";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "~/components/ui/empty";
@@ -54,16 +54,13 @@ export function PreviewEmptyState({
   }
 
   return (
-    <div className="scrollbar-gutter-both flex h-full min-h-0 overflow-y-auto px-5 py-8">
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+    <div className="scroll-fade-y scrollbar-gutter-both flex h-full min-h-0 overflow-y-auto px-4 py-5">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5">
         {recents.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <History className="size-4 shrink-0" />
-              <h2 className="font-medium">
-                <T>Recently used</T>
-              </h2>
-            </div>
+          <section className="flex flex-col gap-2">
+            <h2 className="px-1 text-xs font-medium text-muted-foreground">
+              <T>Recently used</T>
+            </h2>
             <DiscoveryList>
               {recents.map((entry) => (
                 <PreviewRecentUrlCard
@@ -75,16 +72,13 @@ export function PreviewEmptyState({
                 />
               ))}
             </DiscoveryList>
-          </div>
+          </section>
         ) : null}
         {servers.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <RadioTower className="size-4 shrink-0" />
-              <h2 className="font-medium">
-                <T>Local servers</T>
-              </h2>
-            </div>
+          <section className="flex flex-col gap-2">
+            <h2 className="px-1 text-xs font-medium text-muted-foreground">
+              <T>Local servers</T>
+            </h2>
             <DiscoveryList>
               {servers.map((server) => (
                 <PreviewLocalServerCard
@@ -95,10 +89,7 @@ export function PreviewEmptyState({
                 />
               ))}
             </DiscoveryList>
-            <p className="px-1 text-xs text-muted-foreground">
-              <T>Select a live local server to open it in this browser tab.</T>
-            </p>
-          </div>
+          </section>
         ) : null}
       </div>
     </div>

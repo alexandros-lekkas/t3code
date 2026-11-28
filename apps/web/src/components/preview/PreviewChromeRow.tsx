@@ -95,16 +95,20 @@ export function PreviewChromeRow({
     <div className="relative">
       <form
         onSubmit={submit}
-        className="flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2 in-data-[preview-panel-mode=inline]:mb-3 in-data-[preview-panel-mode=inline]:h-7 in-data-[preview-panel-mode=inline]:min-h-7 in-data-[preview-panel-mode=inline]:border-b-transparent"
+        className="flex h-10 min-h-10 shrink-0 items-center gap-2 mb-0 border-b border-border/60 bg-background px-2"
         data-surface-subheader
       >
-        <div className="flex items-center gap-0.5" role="group" aria-label={gt("Navigation")}>
+        <div
+          className="flex shrink-0 items-center gap-0.5"
+          role="group"
+          aria-label={gt("Navigation")}
+        >
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon-sm"
                   onClick={canGoBack ? onBack : NOOP}
                   disabled={!canGoBack}
                   aria-label={gt("Back", { $context: "browser navigation" })}
@@ -123,7 +127,7 @@ export function PreviewChromeRow({
               render={
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon-sm"
                   onClick={canGoForward ? onForward : NOOP}
                   disabled={!canGoForward}
                   aria-label={gt("Forward", { $context: "browser navigation" })}
@@ -142,7 +146,7 @@ export function PreviewChromeRow({
               render={
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon-sm"
                   onClick={refreshDisabled ? NOOP : loading ? onStopLoading : onRefresh}
                   disabled={refreshDisabled}
                   aria-label={
@@ -205,7 +209,7 @@ export function PreviewChromeRow({
           {onOpenInBrowser && !inputFocused ? (
             <InputGroupAddon align="inline-end">
               {}
-              <span className="pointer-events-none flex opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover/address:pointer-events-auto group-hover/address:opacity-100">
+              <span className="pointer-events-none flex opacity-0 transition-opacity duration-(--motion-duration-fast) ease-out focus-within:pointer-events-auto focus-within:opacity-100 group-hover/address:pointer-events-auto group-hover/address:opacity-100">
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -235,7 +239,7 @@ export function PreviewChromeRow({
               render={
                 <Button
                   variant={pickActive ? "secondary" : "ghost"}
-                  size="icon-xs"
+                  size="icon-sm"
                   onClick={onPickElement}
                   disabled={pickDisabled}
                   aria-label={pickActive ? gt("Cancel annotation") : gt("Annotate preview")}
@@ -244,7 +248,7 @@ export function PreviewChromeRow({
                 />
               }
             >
-              <MousePointerClick className={cn(pickActive && "text-primary")} />
+              <MousePointerClick className={cn(pickActive && "text-info-foreground")} />
             </TooltipTrigger>
             <TooltipPopup>
               {pickDisabled && pickDisabledReason
@@ -261,7 +265,7 @@ export function PreviewChromeRow({
               render={
                 <Button
                   variant={recording ? "secondary" : "ghost"}
-                  size="icon-xs"
+                  size="icon-sm"
                   onClick={(event) => onCapture(event.shiftKey)}
                   aria-label={recording ? gt("Stop recording") : gt("Capture screenshot")}
                   type="button"
@@ -286,7 +290,7 @@ export function PreviewChromeRow({
               render={
                 <Button
                   variant={pictureInPicture ? "secondary" : "ghost"}
-                  size="icon-xs"
+                  size="icon-sm"
                   onClick={onPictureInPicture}
                   aria-label={
                     pictureInPicture ? gt("Close floating preview") : gt("Float preview over chat")
@@ -297,7 +301,7 @@ export function PreviewChromeRow({
                 />
               }
             >
-              <PictureInPicture2 className={cn(pictureInPicture && "text-primary")} />
+              <PictureInPicture2 className={cn(pictureInPicture && "text-info-foreground")} />
             </TooltipTrigger>
             <TooltipPopup>
               {pictureInPicture ? gt("Close floating preview") : gt("Float preview over chat")}
