@@ -95,10 +95,7 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
 
   return (
     <div
-      // Fork layout: an icon rail on the left, the list anchored above the search dock. The
-      // header and footer place themselves; SidebarContent's fixed header (2nd child) and
-      // scroller (3rd) come from a ui primitive, so they are placed from here.
-      className="relative grid min-h-0 flex-1 grid-cols-[2.75rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] [&>:nth-child(2)]:col-start-2 [&>:nth-child(2)]:row-start-4 [&>:nth-child(3)]:col-start-2 [&>:nth-child(3)]:row-start-2"
+      className="relative flex min-h-0 flex-1 flex-col"
       onDragEnter={onDragOver}
       onDragOver={onDragOver}
       onDragLeave={(event) => {

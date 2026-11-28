@@ -94,6 +94,19 @@ import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
+import {
+  SIDEBAR_CARD_BODY_CLASS_NAME,
+  SIDEBAR_CARD_CLASS_NAME,
+  SIDEBAR_CARD_HEAD_LINE_CLASS_NAME,
+  SIDEBAR_CARD_LABEL_CLASS_NAME,
+  SIDEBAR_CARD_META_LINE_CLASS_NAME,
+  SIDEBAR_CARD_REST_CLASS_NAME,
+  SIDEBAR_CARD_SELECTED_CLASS_NAME,
+  SIDEBAR_CARD_TITLE_LINE_CLASS_NAME,
+  SIDEBAR_DRAFT_CLASS_NAME,
+  SIDEBAR_DRAFT_TITLE_CLASS_NAME,
+  SIDEBAR_ROW_CLASS_NAME,
+} from "./SidebarList";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { BoatIcon } from "../Icons";
 import { useBoatCloudThreadMachineState } from "../../state/boatCloudThreads";
@@ -499,7 +512,7 @@ type SortableThreadRowBag = Pick<
   "listeners" | "setNodeRef" | "transform" | "transition" | "isDragging"
 >;
 
-export const draftSurfaceClassName = "bg-warning/4 hover:bg-warning/8";
+export const draftSurfaceClassName = SIDEBAR_DRAFT_CLASS_NAME;
 export const draftPenClassName = "size-3 shrink-0 text-warning-foreground";
 
 // useSortable memoizes on its `disabled` object, so a fresh one per render
@@ -1054,22 +1067,25 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
     }
   };
 
+  const isCard = variant === "card";
+  const isRowSelected = props.isActive || isSelected || props.sweepAction !== null;
   const rowSurfaceClassName = cn(
-    "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-lg text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    // Cards rest on a fill a step above the sidebar; the open one is a step above that.
-    variant === "card" && "bg-(--sidebar-card,transparent)",
+    isCard ? SIDEBAR_CARD_CLASS_NAME : SIDEBAR_ROW_CLASS_NAME,
+    hasUnsentDraft && SIDEBAR_DRAFT_CLASS_NAME,
     variantAction === "unsettle" &&
       !props.isActive &&
       "[&:not(:hover):not(:focus-within)_*:not(.live-activity-focus_*)]:text-secondary-label",
-    props.isActive
-      ? "bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
-      : isSelected || props.sweepAction !== null
-        ? "bg-sidebar-row-selected text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
-        : hasUnsentDraft
-          ? cn(draftSurfaceClassName, "text-sidebar-foreground")
-          : shouldRecede
-            ? "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
-            : "text-sidebar-foreground hover:bg-sidebar-row-hover",
+    // Cards rest on a fill a step above the sidebar; the open one is a step above that.
+    isRowSelected
+      ? isCard
+        ? SIDEBAR_CARD_SELECTED_CLASS_NAME
+        : "state-selected"
+      : cn(
+          isCard ? SIDEBAR_CARD_REST_CLASS_NAME : "state-hover",
+          shouldRecede && !hasUnsentDraft
+            ? "text-sidebar-muted-foreground/75"
+            : "text-sidebar-foreground",
+        ),
     shouldRecede &&
       (status === "preparing" || status === "working") &&
       "opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none",
@@ -1132,25 +1148,41 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
         shouldRecede ? "font-normal" : "font-medium",
         isRegeneratingTitle
           ? "relative truncate text-muted-foreground"
-          : variant !== "slim"
-            ? cn(
-                "truncate",
-                shouldRecede
-                  ? "text-foreground/75 group-hover/sidebar-row:text-foreground group-focus-visible/sidebar-row:text-foreground"
-                  : status === "failed" && !isUnread && !isWoke
-                    ? "text-foreground/95"
-                    : "text-foreground",
-              )
-            : cn(
-                "truncate group-focus-within/sidebar-row:text-foreground group-hover/sidebar-row:text-foreground",
-                shouldRecede
-                  ? "text-secondary-label"
-                  : props.isActive || isWoke || status === "input" || status === "request"
-                    ? "text-foreground"
-                    : isUnread
-                      ? "text-muted-foreground"
-                      : "text-secondary-label/70",
-              ),
+          : hasUnsentDraft
+            ? cn("truncate", SIDEBAR_DRAFT_TITLE_CLASS_NAME)
+            : isCard
+              ? cn(
+                  // Cards rest in grey and brighten when open, unread or asking for you.
+                  "truncate transition-colors duration-(--motion-duration-base) motion-reduce:transition-none",
+                  shouldRecede
+                    ? "text-secondary-label group-hover/sidebar-row:text-foreground group-focus-visible/sidebar-row:text-foreground"
+                    : props.isActive ||
+                        isUnread ||
+                        isWoke ||
+                        status === "input" ||
+                        status === "request"
+                      ? "text-foreground"
+                      : "text-muted-foreground group-hover/sidebar-row:text-foreground",
+                )
+              : variant !== "slim"
+                ? cn(
+                    "truncate",
+                    shouldRecede
+                      ? "text-foreground/75 group-hover/sidebar-row:text-foreground group-focus-visible/sidebar-row:text-foreground"
+                      : status === "failed" && !isUnread && !isWoke
+                        ? "text-foreground/95"
+                        : "text-foreground",
+                  )
+                : cn(
+                    "truncate group-focus-within/sidebar-row:text-foreground group-hover/sidebar-row:text-foreground",
+                    shouldRecede
+                      ? "text-secondary-label"
+                      : props.isActive || isWoke || status === "input" || status === "request"
+                        ? "text-foreground"
+                        : isUnread
+                          ? "text-muted-foreground"
+                          : "text-secondary-label/70",
+                  ),
       )}
       dir={textDirection(thread.title)}
     >
@@ -1298,23 +1330,52 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       : props.environmentLabel;
   const diff = latestRunDiff(thread);
   // Only the trailing icons would remain, so the row moves them to the title line instead.
+  const branch = isCard ? (thread.branch ?? null) : null;
   const metaLineEmpty =
+    branch === null &&
     environmentLabel === null &&
     prBadge === null &&
     issueBadge === null &&
     diff === null &&
     runningTerminalIds.length === 0;
   const metaLine = metaLineEmpty ? null : (
-    <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-muted-foreground/70 text-xs">
-      {environmentLabel !== null ? (
+    <div
+      className={
+        isCard
+          ? SIDEBAR_CARD_META_LINE_CLASS_NAME
+          : "mt-0.5 flex min-w-0 items-center gap-1.5 text-muted-foreground/70 text-xs"
+      }
+    >
+      {/* The branch leads; a worktree swaps the branch glyph for its own. */}
+      {branch !== null ? (
         <>
+          {thread.worktreePath?.trim() ? (
+            <FolderGit2Icon aria-hidden className="size-3 shrink-0" />
+          ) : (
+            <GitBranchIcon aria-hidden className="size-3 shrink-0" />
+          )}
+          <span className="min-w-0 flex-1 truncate">{branch}</span>
+        </>
+      ) : isCard ? (
+        <span className="flex-1" />
+      ) : null}
+      {environmentLabel !== null ? (
+        <span
+          className={cn(
+            "flex min-w-0 items-center gap-1.5",
+            isCard ? "max-w-[60%] shrink-0" : "flex-1",
+          )}
+        >
           {boatMachineState !== null ? (
-            <BoatIcon aria-hidden className="size-3.5 shrink-0 text-icon-muted" />
+            <BoatIcon
+              aria-hidden
+              className={isCard ? "size-3 shrink-0" : "size-3.5 shrink-0 text-icon-muted"}
+            />
           ) : (
             <EnvironmentMachineIcon
               aria-hidden
               kind={props.environmentMachine}
-              className="size-3.5 shrink-0 text-icon-muted"
+              className={isCard ? "size-3 shrink-0" : "size-3.5 shrink-0 text-icon-muted"}
             />
           )}
           <span className="min-w-0 flex-1 truncate">{environmentLabel}</span>
@@ -1323,8 +1384,8 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
               <T>Sleeping</T>
             </span>
           ) : null}
-        </>
-      ) : (
+        </span>
+      ) : isCard ? null : (
         <span className="flex-1" />
       )}
       {terminalStatusIcon}
@@ -1578,7 +1639,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       // The hints are the rendered heights inside py-1. Revealing the open thread measures rows
       // that have not rendered yet, so a hint off by a pixel lands it a pixel short per row above.
       className={cn(
-        "list-none py-1 [content-visibility:auto] [contain-intrinsic-size:auto_calc(3.875rem+2*var(--sidebar-content-inset))]",
+        "min-w-0 list-none py-(--sidebar-card-item-padding) [content-visibility:auto] [contain-intrinsic-size:auto_calc(4rem+2*var(--sidebar-content-inset))]",
         metaLineEmpty &&
           "[contain-intrinsic-size:auto_calc(2.75rem+2*var(--sidebar-content-inset))]",
         sortable?.isDragging && "relative z-20",
@@ -1608,13 +1669,8 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
             />
           }
         >
-          <div
-            className={cn(
-              "relative z-10 h-[calc(3.875rem+2*var(--sidebar-content-inset))] px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
-              metaLineEmpty && "h-auto",
-            )}
-          >
-            <div className="flex h-5 min-w-0 items-center gap-1.5">
+          <div className={cn(SIDEBAR_CARD_BODY_CLASS_NAME, metaLineEmpty && "h-auto")}>
+            <div className={SIDEBAR_CARD_HEAD_LINE_CLASS_NAME}>
               {draftIndicator}
               {props.project ? (
                 <ProjectFavicon project={props.project} className="size-4 shrink-0" />
@@ -1623,11 +1679,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                 label for the wider row controls. */}
               {pinIndicator}
               {props.projectDisplayName ? (
-                <span
-                  className={cn("min-w-0 flex-1 truncate font-normal text-secondary-label text-xs")}
-                >
-                  {props.projectDisplayName}
-                </span>
+                <span className={SIDEBAR_CARD_LABEL_CLASS_NAME}>{props.projectDisplayName}</span>
               ) : (
                 <span className="flex-1" />
               )}
@@ -1773,7 +1825,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
               )}
               {props.sweepAction !== null ? dragDestination : null}
             </div>
-            <div className="mt-1 flex min-w-0 items-center gap-1.5">
+            <div className={SIDEBAR_CARD_TITLE_LINE_CLASS_NAME}>
               {title}
               {isRegeneratingTitle ? (
                 <span role="status" className="sr-only">

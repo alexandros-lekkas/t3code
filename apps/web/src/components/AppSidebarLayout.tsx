@@ -33,7 +33,7 @@ import { selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { cn, isMacPlatform } from "../lib/utils";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import { useEnvironmentIdentificationMode } from "../hooks/useSettings";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import {
   PanelAnimationSuppressionProvider,
   usePanelAnimationSettings,
@@ -42,11 +42,12 @@ import {
 import { layoutResizeFade } from "../layoutResizeFade";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
+import { NavigationHistoryButtons } from "./NavigationHistoryControls";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
+import { NAV_RAIL_WIDTH_PX, SidebarNavRail } from "./sidebar/SidebarNavRail";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
-import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
 import {
   clampThreadSidebarWidth,
   resolveInitialThreadSidebarWidth,
@@ -62,7 +63,6 @@ import {
   SidebarTrigger,
   useMobileSidebarSheetMounted,
   useSidebar,
-  useSidebarVisibility,
 } from "./ui/sidebar";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -70,6 +70,81 @@ import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { resolveThreadRouteRef } from "../threadRoutes";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
+
+// The list column's default: about a fifth of the window, between 304 and 344px.
+const LIST_COLUMN_DEFAULT_MIN_WIDTH = 19 * 16;
+const LIST_COLUMN_DEFAULT_MAX_WIDTH = 344;
+const LIST_COLUMN_VIEWPORT_SHARE = 0.22;
+
+function defaultListColumnWidth(): number {
+  return Math.min(
+    LIST_COLUMN_DEFAULT_MAX_WIDTH,
+    Math.max(
+      LIST_COLUMN_DEFAULT_MIN_WIDTH,
+      Math.round(window.innerWidth * LIST_COLUMN_VIEWPORT_SHARE),
+    ),
+  );
+}
+
+// The back/forward pair's width in the titlebar row; nothing without the Navigation API.
+const TITLEBAR_HISTORY_WIDTH =
+  typeof window !== "undefined" && "navigation" in window
+    ? "calc(2 * var(--workspace-titlebar-control-size) + 0.5rem)"
+    : "0px";
+
+/**
+ * Where the sidebar toggle sits: in the rail's titlebar row, or fixed in the titlebar (without
+ * the rail, and after the macOS traffic lights, which overhang the rail's top).
+ */
+type SidebarTogglePlacement = "rail" | "fixed";
+
+/**
+ * The titlebar strip around the rail and the native window controls. With the rail, headers in
+ * the main pane measure --workspace-titlebar-content-left from the rail's right edge, where the
+ * pane starts once the list column is collapsed.
+ */
+function resolveTitlebarLayout(input: {
+  readonly navRailVisible: boolean;
+  readonly macosWindowControlsVisible: boolean;
+}): {
+  readonly sidebarToggle: SidebarTogglePlacement;
+  readonly style: Record<string, string>;
+  readonly windowControlsStyle: Record<string, string>;
+} {
+  const windowControlsStyle: Record<string, string> = input.macosWindowControlsVisible
+    ? { "--workspace-controls-left": MACOS_TRAFFIC_LIGHTS_LEFT_INSET }
+    : {};
+  if (!input.navRailVisible) {
+    return {
+      sidebarToggle: "fixed",
+      style: { "--nav-rail-width": "0px", ...windowControlsStyle },
+      windowControlsStyle,
+    };
+  }
+  const railStyle = {
+    "--nav-rail-width": `${NAV_RAIL_WIDTH_PX}px`,
+    "--sidebar-edge-start": "var(--nav-rail-width)",
+  };
+  if (input.macosWindowControlsVisible) {
+    return {
+      sidebarToggle: "fixed",
+      style: {
+        ...railStyle,
+        ...windowControlsStyle,
+        "--workspace-titlebar-content-left": `max(var(--workspace-gutter-start), calc(var(--workspace-controls-left) + 1px + var(--workspace-titlebar-control-size) + ${TITLEBAR_HISTORY_WIDTH} + var(--workspace-titlebar-control-gap) - var(--nav-rail-width)))`,
+      },
+      windowControlsStyle,
+    };
+  }
+  return {
+    sidebarToggle: "rail",
+    style: {
+      ...railStyle,
+      "--workspace-titlebar-content-left": `max(var(--workspace-gutter-start), calc(0.5rem + ${TITLEBAR_HISTORY_WIDTH} + var(--workspace-titlebar-control-gap)))`,
+    },
+    windowControlsStyle,
+  };
+}
 
 function subscribeToViewportWidth(onChange: () => void): () => void {
   window.addEventListener("resize", onChange);
@@ -119,12 +194,11 @@ function readWindowFullscreen(): boolean {
 
 function readInitialThreadSidebarWidth(): number {
   try {
-    return resolveInitialThreadSidebarWidth(
-      getLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY, Schema.Finite),
-    );
+    const stored = getLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY, Schema.Finite);
+    return stored === null ? defaultListColumnWidth() : resolveInitialThreadSidebarWidth(stored);
   } catch (error) {
     console.error("Could not read persisted thread sidebar width.", error);
-    return resolveInitialThreadSidebarWidth(null);
+    return defaultListColumnWidth();
   }
 }
 
@@ -315,16 +389,19 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
   };
 }
 
-function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
+function SidebarControl({
+  showSidebar,
+  togglePlacement,
+}: {
+  readonly showSidebar: boolean;
+  readonly togglePlacement: SidebarTogglePlacement;
+}) {
   const gt = useGT();
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const { toggleSidebar } = useSidebar();
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
-  const isSidebarVisible = useSidebarVisibility();
-  const environmentIdentificationMode = useEnvironmentIdentificationMode();
-  const stageBackdropVariant = useSidebarStageBackdropVariant(environmentIdentificationMode);
   const shortcutLabel = shortcutLabelForCommand(keybindings, "sidebar.toggle", {
     context: { usagePageOpen },
   });
@@ -388,21 +465,22 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
     <div
       ref={appShellCommandsRef}
       className={cn(
-        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 ml-px flex h-[var(--workspace-topbar-height)] items-center",
+        "pointer-events-none fixed top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
+        // The rail holds the toggle; only the back/forward pair sits fixed, just after the rail.
+        togglePlacement === "fixed"
+          ? "left-[var(--workspace-controls-left)] ml-px"
+          : "left-[calc(var(--nav-rail-width)+0.5rem)]",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-sidebar-control=""
     >
-      {showSidebar ? (
+      {showSidebar && togglePlacement === "fixed" ? (
         <Tooltip>
           <TooltipTrigger
             render={
               <SidebarTrigger
-                variant={isSidebarVisible && stageBackdropVariant ? "media-navigation" : "ghost"}
-                className={cn(
-                  "pointer-events-auto",
-                  isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
-                )}
+                variant="ghost-muted"
+                className="pointer-events-auto"
                 aria-label={gt("Toggle main sidebar")}
               />
             }
@@ -414,6 +492,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
           </TooltipPopup>
         </Tooltip>
       ) : null}
+      {showSidebar ? <NavigationHistoryButtons /> : null}
     </div>
   );
 }
@@ -441,29 +520,37 @@ export function AppSidebarLayout({
   // A clamped drag may not change width, so viewport changes need a separate subscription.
   const viewportWidth = useSyncExternalStore(subscribeToViewportWidth, readViewportWidth);
   const [brandWidth, setBrandWidth] = useState(0);
+  // The rail takes its own room; the sidebar width is the list column alone. The sheet layout
+  // (the `max-md` breakpoint ui/sidebar.tsx switches on) has no rail.
+  const isSheetLayout = useMediaQuery("(max-width: 767px)");
+  const navRailVisible = showSidebar && !isSheetLayout;
+  const navRailWidth = navRailVisible ? NAV_RAIL_WIDTH_PX : 0;
   const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth);
-  const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(viewportWidth, sidebarMinimumWidth);
+  const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(
+    viewportWidth - navRailWidth,
+    sidebarMinimumWidth,
+  );
   const resetSidebarWidth = () => {
     try {
       removeLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY);
     } catch (error) {
       console.error("Could not clear persisted thread sidebar width.", error);
     }
-    setSidebarWidth(resolveInitialThreadSidebarWidth(null));
+    setSidebarWidth(defaultListColumnWidth());
   };
   const isWindowFullscreen = useSyncExternalStore(
     subscribeToWindowFullscreen,
     readWindowFullscreen,
   );
-  const windowControlsInsetStyle = (
-    isMacosDesktop && !isWindowFullscreen
-      ? { "--workspace-controls-left": MACOS_TRAFFIC_LIGHTS_LEFT_INSET }
-      : {}
-  ) as CSSProperties;
+  const titlebarLayout = resolveTitlebarLayout({
+    navRailVisible,
+    macosWindowControlsVisible: isMacosDesktop && !isWindowFullscreen,
+  });
+  const windowControlsInsetStyle = titlebarLayout.windowControlsStyle as CSSProperties;
   const sidebarProviderStyle = {
     "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
-    ...windowControlsInsetStyle,
+    ...titlebarLayout.style,
   } as CSSProperties;
 
   return (
@@ -477,7 +564,10 @@ export function AppSidebarLayout({
       >
         {showSidebar ? (
           <>
-            <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
+            <SidebarBrandWidthProbe onWidthChange={setBrandWidth} />
+            {navRailVisible ? (
+              <SidebarNavRail showSidebarToggle={titlebarLayout.sidebarToggle === "rail"} />
+            ) : null}
             <Sidebar
               side="left"
               collapsible="offcanvas"
@@ -491,7 +581,7 @@ export function AppSidebarLayout({
                 minWidth: sidebarMinimumWidth,
                 shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
                   nextWidth <= currentWidth ||
-                  wrapper.clientWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
+                  wrapper.clientWidth - navRailWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
                 storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
                 onResize: setSidebarWidth,
               }}
@@ -504,7 +594,7 @@ export function AppSidebarLayout({
         ) : null}
         {children}
         <BackgroundThreadAnnouncer />
-        <SidebarControl showSidebar={showSidebar} />
+        <SidebarControl showSidebar={showSidebar} togglePlacement={titlebarLayout.sidebarToggle} />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

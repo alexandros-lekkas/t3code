@@ -71,8 +71,12 @@ import {
 import {
   CheckIcon,
   ChevronDownIcon,
+  CircleCheckIcon,
+  CircleDashedIcon,
+  ClockIcon,
   FolderIcon,
   FolderPlusIcon,
+  HammerIcon,
   PlusIcon,
   SettingsIcon,
 } from "lucide-react";
@@ -259,6 +263,7 @@ import {
 } from "./ui/combobox";
 import { SidebarContent, SidebarGroup, useSidebar } from "./ui/sidebar";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import { SidebarShelfBar } from "./sidebar/SidebarShelfBar";
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { TooltipProvider, TooltipScrollDismissArea } from "./ui/tooltip";
 import {
@@ -3095,14 +3100,78 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? shortcutLabelForCommand(keybindings, "chat.newLocal")
       : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  // The count bar drives the shelves' own expanded state: a segment opens its shelf and closes
+  // the others; the first, or the open one again, closes them all.
+  const shelves = [
+    ...(workingShelfEnabled
+      ? [
+          {
+            id: "working",
+            icon: CircleDashedIcon,
+            label: gt("Working", { $context: "sidebar section" }),
+            count: workingThreads.length,
+            expanded: workingShelfExpanded,
+            toggle: toggleWorkingShelf,
+          },
+        ]
+      : []),
+    {
+      id: "snoozed",
+      icon: ClockIcon,
+      label: gt("Snoozed", { $context: "sidebar section" }),
+      count: snoozedThreads.length,
+      expanded: snoozedShelfExpanded,
+      toggle: toggleSnoozedShelf,
+    },
+    {
+      id: "settled",
+      icon: CircleCheckIcon,
+      label: gt("Settled", { $context: "sidebar section" }),
+      count: settledCount,
+      expanded: settledShelfExpanded,
+      toggle: toggleSettledShelf,
+    },
+  ];
+  const shelfSegments = [
+    {
+      id: "active",
+      icon: HammerIcon,
+      label: gt("Active", { $context: "sidebar section" }),
+      count: pinnedThreads.length + activeThreads.length,
+      selectable: true,
+    },
+    ...shelves.map((shelf) => ({
+      id: shelf.id,
+      icon: shelf.icon,
+      label: shelf.label,
+      count: shelf.count,
+      selectable: shelf.count > 0 || shelf.expanded,
+    })),
+  ];
+  const selectedShelfIndex = shelves.findIndex((shelf) => shelf.expanded && shelf.count > 0) + 1;
+  const selectShelfSegment = (index: number) => {
+    const chosen = index === selectedShelfIndex ? null : (shelves[index - 1] ?? null);
+    for (const shelf of shelves) {
+      if (shelf.expanded !== (shelf === chosen)) shelf.toggle();
+    }
+  };
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
       <SidebarContent
         ref={sidebarContentRef}
         className="min-h-full"
-        fixedHeader={
+        // The count bar, then search and the new actions, dock under the list, which stacks up
+        // from the bottom toward them.
+        fixedFooter={
           <SidebarGroup className="z-[1]">
+            <SidebarChromeFooter />
+            <SidebarShelfBar
+              ariaLabel={gt("Threads")}
+              segments={shelfSegments}
+              selectedIndex={selectedShelfIndex}
+              onSelect={selectShelfSegment}
+            />
             <SidebarThreadHeader
               hasProjects={projectGroups.length > 0}
               projectScope={
@@ -3329,6 +3398,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 </Combobox>
               }
               onNewThread={handleNewThreadClick}
+              onAddProject={openAddProjectCommandPalette}
               newThreadDisabled={projects.length === 0}
               newThreadShortcutLabel={newThreadShortcutLabel}
               newThreadInProjectShortcutLabel={newThreadInProjectShortcutLabel}
@@ -3675,6 +3745,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 group={folder.group}
                                 collapsed={folder.collapsed}
                                 hiddenThreads={folder.hiddenThreads}
+                                threadCount={
+                                  folder.threads.length +
+                                  (folder.collapsed ? folder.hiddenThreads.length : 0)
+                                }
                                 onToggle={toggleProjectFolder}
                                 onNewThread={startThreadInProjectFolder}
                                 onContextMenu={handleProjectFolderContextMenu}
@@ -3840,7 +3914,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
-      <SidebarChromeFooter />
     </SidebarFolderDrop>
   );
 }

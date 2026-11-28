@@ -33,6 +33,15 @@ import {
   JUMP_HINT_SLOT_CLASS_NAME,
   JumpHintBadge,
 } from "./SidebarThreadRow";
+import {
+  SIDEBAR_CARD_BODY_CLASS_NAME,
+  SIDEBAR_CARD_CLASS_NAME,
+  SIDEBAR_CARD_HEAD_LINE_CLASS_NAME,
+  SIDEBAR_CARD_LABEL_CLASS_NAME,
+  SIDEBAR_CARD_REST_CLASS_NAME,
+  SIDEBAR_CARD_SELECTED_CLASS_NAME,
+  SIDEBAR_DRAFT_TITLE_CLASS_NAME,
+} from "./SidebarList";
 
 const EMPTY_COMPOSER_PARTS = {
   prompt: "",
@@ -139,7 +148,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
     onDiscard(draftId);
   };
   return (
-    <li className="list-none py-1">
+    <li className="min-w-0 list-none py-(--sidebar-card-item-padding)">
       <div
         role="button"
         tabIndex={0}
@@ -148,22 +157,22 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
         aria-current={accessibility.current}
         data-testid="sidebar-draft-row"
         className={cn(
-          "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-lg text-left text-sidebar-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          props.isActive ? "bg-sidebar-row-active" : draftSurfaceClassName,
+          SIDEBAR_CARD_CLASS_NAME,
+          draftSurfaceClassName,
+          "text-sidebar-foreground",
+          props.isActive ? SIDEBAR_CARD_SELECTED_CLASS_NAME : SIDEBAR_CARD_REST_CLASS_NAME,
         )}
         onClick={handleActivate}
         onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
       >
-        <div className="relative z-10 h-[calc(3.875rem+2*var(--sidebar-content-inset))] px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)">
-          <div className="flex h-5 min-w-0 items-center gap-1.5">
+        <div className={SIDEBAR_CARD_BODY_CLASS_NAME}>
+          <div className={SIDEBAR_CARD_HEAD_LINE_CLASS_NAME}>
             <SquarePenIcon aria-hidden className={draftPenClassName} />
             {props.project ? (
               <ProjectFavicon project={props.project} className="size-4 shrink-0" />
             ) : null}
-            <span className="min-w-0 flex-1 truncate text-xs font-medium text-secondary-label">
-              {props.projectDisplayName}
-            </span>
+            <span className={SIDEBAR_CARD_LABEL_CLASS_NAME}>{props.projectDisplayName}</span>
             <span
               className={cn(
                 "ml-auto flex h-5 min-w-5 shrink-0 items-center justify-end",
@@ -190,7 +199,9 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               {props.jumpLabel ? <JumpHintBadge label={props.jumpLabel} /> : null}
             </span>
           </div>
-          <div className="mt-0.5 truncate text-sm font-medium text-foreground/90">{preview}</div>
+          <div className={cn("mt-1 truncate text-sm font-medium", SIDEBAR_DRAFT_TITLE_CLASS_NAME)}>
+            {preview}
+          </div>
         </div>
       </div>
     </li>

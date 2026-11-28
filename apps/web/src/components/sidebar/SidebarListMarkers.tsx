@@ -1,4 +1,3 @@
-import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { type ReactNode, useLayoutEffect } from "react";
@@ -8,6 +7,7 @@ import {
   sidebarMarkerId,
   type SidebarListMarker,
 } from "../Sidebar.logic";
+import { SidebarGroupHeaderContent, sidebarGroupHeaderClassName } from "./SidebarList";
 import { SIDEBAR_SORTABLE_DRAG_DISABLED } from "./SidebarThreadRow";
 
 function SortableSidebarMarker(props: {
@@ -126,22 +126,28 @@ export function SidebarSectionHeader(props: {
       : props.marker === "snoozed-header"
         ? "snoozed"
         : "settled";
+  const tone = props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted";
   return (
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
       className={cn("relative mx-0.5 h-8", props.className)}
     >
-      <CollapsibleSectionHeader
+      <button
+        type="button"
         data-sidebar-row={`shelf:${shelf}`}
-        onClick={props.toggle.onToggle}
-        expanded={props.toggle.expanded}
-        tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
-        accessory={<span className="font-normal tabular-nums">{props.count}</span>}
+        aria-expanded={props.toggle.expanded}
+        onClick={props.toggle.onToggle}
+        className={sidebarGroupHeaderClassName(tone)}
       >
-        {props.label}
-      </CollapsibleSectionHeader>
+        <SidebarGroupHeaderContent
+          label={props.label}
+          count={props.count}
+          tone={tone}
+          expanded={props.toggle.expanded}
+        />
+      </button>
     </SortableSidebarMarker>
   );
 }
