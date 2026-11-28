@@ -78,6 +78,7 @@ import {
   FolderPlusIcon,
   HammerIcon,
   PlusIcon,
+  SearchIcon,
   SettingsIcon,
 } from "lucide-react";
 import {
@@ -264,6 +265,7 @@ import {
 import { SidebarContent, SidebarGroup, useSidebar } from "./ui/sidebar";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { SidebarShelfBar } from "./sidebar/SidebarShelfBar";
+import { useSidebarListAnchor } from "./sidebar/useSidebarListAnchor";
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { TooltipProvider, TooltipScrollDismissArea } from "./ui/tooltip";
 import {
@@ -2088,6 +2090,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const shelfExpansionKey = [workingShelfExpanded, snoozedShelfExpanded, settledShelfExpanded].join(
     ":",
   );
+  useSidebarListAnchor(
+    sidebarContentRef,
+    `${shelfExpansionKey}|${isSearchingThreads}`,
+    dragState !== null || actionSweep !== null,
+  );
   const previousShelfExpansionKeyRef = useRef(shelfExpansionKey);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records moved rows and updates list motion after each layout-affecting commit
   useLayoutEffect(() => {
@@ -3249,7 +3256,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         <ProjectFavicon project={scopedProjectGroups[0]} className="size-4" />
                       </span>
                     ) : (
-                      <FolderIcon className="size-4" />
+                      // Unscoped, the picker is the dock's search glyph.
+                      <SearchIcon className="size-4" />
                     )}
                   </ComboboxTrigger>
                   {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
@@ -3678,6 +3686,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             environmentLabel={
                               environmentLabelById.get(thread.environmentId) ?? null
                             }
+                            isPrimaryEnvironment={thread.environmentId === primaryEnvironmentId}
                             environmentMachine={
                               environmentMachineById.get(thread.environmentId) ?? "server"
                             }

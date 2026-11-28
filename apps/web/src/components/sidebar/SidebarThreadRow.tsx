@@ -645,6 +645,8 @@ type SidebarThreadRowProps = {
   readOpensPullRequestsInRightPanel: () => boolean;
   jumpLabel: string | null;
   environmentLabel: string | null;
+  /** The thread runs on this computer, so its card does not name the machine. */
+  isPrimaryEnvironment?: boolean;
   environmentMachine: EnvironmentMachineKind;
   project: EnvironmentProject | null;
   projectDisplayName: string | null;
@@ -1152,7 +1154,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
             ? cn("truncate", SIDEBAR_DRAFT_TITLE_CLASS_NAME)
             : isCard
               ? cn(
-                  // Cards rest in grey and brighten when open, unread or asking for you.
+                  // Titles stay bright; the open, unread or waiting card is full white.
                   "truncate transition-colors duration-(--motion-duration-base) motion-reduce:transition-none",
                   shouldRecede
                     ? "text-secondary-label group-hover/sidebar-row:text-foreground group-focus-visible/sidebar-row:text-foreground"
@@ -1162,7 +1164,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                         status === "input" ||
                         status === "request"
                       ? "text-foreground"
-                      : "text-muted-foreground group-hover/sidebar-row:text-foreground",
+                      : "text-foreground/75 group-hover/sidebar-row:text-foreground",
                 )
               : variant !== "slim"
                 ? cn(
@@ -1327,11 +1329,17 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
   const environmentLabel =
     boatMachineState !== null
       ? (props.environmentLabel ?? BOAT_CLOUD_LABEL)
-      : props.environmentLabel;
+      : isCard && props.isPrimaryEnvironment
+        ? null
+        : props.environmentLabel;
   const diff = latestRunDiff(thread);
   // Only the trailing icons would remain, so the row moves them to the title line instead.
-  const branch = isCard ? (thread.branch ?? null) : null;
+  // A card names its branch when the thread has its own worktree; a local checkout's branch is
+  // the project's, not the thread's. The machine shows only when it is not this computer.
+  const branch = isCard && thread.worktreePath?.trim() ? (thread.branch ?? null) : null;
+  // A card always keeps its third line, if only for the provider mark.
   const metaLineEmpty =
+    !isCard &&
     branch === null &&
     environmentLabel === null &&
     prBadge === null &&
@@ -1349,11 +1357,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       {/* The branch leads; a worktree swaps the branch glyph for its own. */}
       {branch !== null ? (
         <>
-          {thread.worktreePath?.trim() ? (
-            <FolderGit2Icon aria-hidden className="size-3 shrink-0" />
-          ) : (
-            <GitBranchIcon aria-hidden className="size-3 shrink-0" />
-          )}
+          <FolderGit2Icon aria-hidden className="size-3 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{branch}</span>
         </>
       ) : isCard ? (

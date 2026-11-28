@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { cn } from "~/lib/utils";
-import { SearchInput } from "../ui/search-input";
+import { SearchField, searchFieldInputClassName } from "../ui/search-input";
 import { SidebarMenuButton } from "../ui/sidebar";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
@@ -76,29 +76,21 @@ export function SidebarThreadHeader({
   // The search dock: one boxed row under the list. Search owns the row's text; the project
   // filter, add project and new thread sit as icons at its end.
   return (
-    <SearchInput
-      ref={searchInputRef}
+    <SearchField
       size="md"
-      value={searchQuery}
-      onChange={(event) => onSearchQueryChange(event.currentTarget.value)}
-      onKeyDown={onSearchKeyDown}
-      placeholder={gt("Search", { $context: "search field placeholder" })}
-      aria-label={gt("Search threads")}
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded={resultsVisible}
-      aria-controls={resultsVisible ? "sidebar-thread-search-results" : undefined}
-      aria-activedescendant={
-        activeResultExists ? `sidebar-thread-search-result-${activeSearchResultIndex}` : undefined
-      }
+      hasValue={searchQuery.length > 0}
       clearLabel={gt("Clear thread search")}
       onClear={() => {
         onClearSearch();
         searchInputRef.current?.focus();
       }}
+      // The project scope picker stands where the search glyph does: it shows that glyph until
+      // a scope is chosen, then the scoped projects' icons.
+      {...(hasProjects
+        ? { icon: <span className="-mx-1.5 flex shrink-0">{projectScope}</span> }
+        : {})}
       actions={
         <>
-          {hasProjects ? projectScope : null}
           <SidebarHeaderIconButton label={gt("Add project")} onClick={onAddProject}>
             <FolderPlusIcon />
           </SidebarHeaderIconButton>
@@ -112,7 +104,26 @@ export function SidebarThreadHeader({
           </SidebarHeaderIconButton>
         </>
       }
-    />
+    >
+      <input
+        ref={searchInputRef}
+        type="search"
+        data-slot="search-input"
+        value={searchQuery}
+        onChange={(event) => onSearchQueryChange(event.currentTarget.value)}
+        onKeyDown={onSearchKeyDown}
+        placeholder={gt("Search", { $context: "search field placeholder" })}
+        aria-label={gt("Search threads")}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={resultsVisible}
+        aria-controls={resultsVisible ? "sidebar-thread-search-results" : undefined}
+        aria-activedescendant={
+          activeResultExists ? `sidebar-thread-search-result-${activeSearchResultIndex}` : undefined
+        }
+        className={searchFieldInputClassName}
+      />
+    </SearchField>
   );
 }
 

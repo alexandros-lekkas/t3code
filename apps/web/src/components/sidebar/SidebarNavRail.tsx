@@ -35,6 +35,7 @@ import {
   useCloseAppModal,
   useNavigateToMainApp,
 } from "./mainAppLocation";
+import { EnvironmentIdentificationPill } from "./EnvironmentIdentificationPill";
 import { SidebarUpdatePill } from "./SidebarUpdatePill";
 
 /** Rail width in px, the same on every platform: the macOS traffic lights overhang it. */
@@ -225,10 +226,11 @@ export function SidebarNavRail({
             <SettingsIcon aria-hidden />
           </button>
         </RailTooltip>
-        {/* The update button sizes itself to this narrow column (its own container query). */}
+        {/* A running update's capsule sizes itself to this narrow column (its container query). */}
         <ul className="flex w-[42px] flex-col items-stretch empty:hidden [&>li]:ml-0 [&>li]:flex [&>li]:justify-center">
-          <SidebarUpdatePill />
+          <SidebarUpdatePill variant="rail" />
         </ul>
+        <EnvironmentIdentificationPill className="mt-0.5" />
       </div>
     </nav>
   );

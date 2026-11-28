@@ -43,6 +43,7 @@ import { layoutResizeFade } from "../layoutResizeFade";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { NavigationHistoryButtons } from "./NavigationHistoryControls";
+import { PageTitleSlot } from "./WorkspacePageTitle";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { NAV_RAIL_WIDTH_PX, SidebarNavRail } from "./sidebar/SidebarNavRail";
@@ -391,9 +392,11 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
 
 function SidebarControl({
   showSidebar,
+  navRailVisible,
   togglePlacement,
 }: {
   readonly showSidebar: boolean;
+  readonly navRailVisible: boolean;
   readonly togglePlacement: SidebarTogglePlacement;
 }) {
   const gt = useGT();
@@ -465,7 +468,8 @@ function SidebarControl({
     <div
       ref={appShellCommandsRef}
       className={cn(
-        "pointer-events-none fixed top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
+        // Clear of the main pane's own controls at the titlebar's right end.
+        "pointer-events-none fixed top-[var(--workspace-controls-top)] right-40 z-50 flex h-[var(--workspace-topbar-height)] items-center",
         // The rail holds the toggle; only the back/forward pair sits fixed, just after the rail.
         togglePlacement === "fixed"
           ? "left-[var(--workspace-controls-left)] ml-px"
@@ -493,6 +497,11 @@ function SidebarControl({
         </Tooltip>
       ) : null}
       {showSidebar ? <NavigationHistoryButtons /> : null}
+      {/* The page's leading title, right after the back/forward pair; it never moves when the
+          list column toggles. Only with the rail: the sheet layout keeps titles in their pages. */}
+      {navRailVisible ? (
+        <PageTitleSlot className="ml-[var(--workspace-titlebar-control-gap,0.5rem)] flex h-7 min-w-0 flex-1 items-center text-foreground *:pointer-events-auto *:max-w-full! *:pr-0!" />
+      ) : null}
     </div>
   );
 }
@@ -594,7 +603,11 @@ export function AppSidebarLayout({
         ) : null}
         {children}
         <BackgroundThreadAnnouncer />
-        <SidebarControl showSidebar={showSidebar} togglePlacement={titlebarLayout.sidebarToggle} />
+        <SidebarControl
+          showSidebar={showSidebar}
+          navRailVisible={navRailVisible}
+          togglePlacement={titlebarLayout.sidebarToggle}
+        />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

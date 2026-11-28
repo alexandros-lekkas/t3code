@@ -197,11 +197,12 @@ export async function installLocalUpdate(
   }
 }
 
-export function SidebarUpdatePill() {
-  return <SidebarUpdateControl />;
+export function SidebarUpdatePill({ variant = "pill" }: { variant?: "pill" | "rail" }) {
+  return <SidebarUpdateControl variant={variant} />;
 }
 
-function SidebarUpdateControl() {
+function SidebarUpdateControl({ variant }: { variant: "pill" | "rail" }) {
+  const inRail = variant === "rail";
   const state = useDesktopUpdateState();
   const gt = useGT();
   const messages = useMessages();
@@ -480,16 +481,27 @@ function SidebarUpdateControl() {
       }
       aria-disabled={isInteractionDisabled || undefined}
       className={cn(
-        "inline-flex size-8 items-center justify-center rounded-full outline-hidden ring-ring transition-colors focus-visible:ring-2 focus-visible:ring-inset",
+        "outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset",
         isInteractionDisabled ? "cursor-not-allowed" : "cursor-pointer",
-        showUpdateIconState
+        inRail
           ? cn(
-              "bg-sidebar-control-surface text-sidebar-foreground",
-              !isInteractionDisabled && "hover:bg-sidebar-row-hover",
+              // A rail tile like its neighbours; a dot marks a waiting update.
+              "relative flex size-[42px] shrink-0 items-center justify-center rounded-tile [&_svg]:size-4.5",
+              showUpdateIconState ? "text-sidebar-foreground" : "text-sidebar-muted-foreground",
+              !isInteractionDisabled && "state-hover",
             )
           : cn(
-              "text-(--sidebar-icon-color)",
-              !isInteractionDisabled && "hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+              "inline-flex size-8 items-center justify-center rounded-full transition-colors",
+              showUpdateIconState
+                ? cn(
+                    "bg-sidebar-control-surface text-sidebar-foreground",
+                    !isInteractionDisabled && "hover:bg-sidebar-row-hover",
+                  )
+                : cn(
+                    "text-(--sidebar-icon-color)",
+                    !isInteractionDisabled &&
+                      "hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+                  ),
             ),
         disabled && !showUpdateIconState && "opacity-60",
       )}
@@ -518,6 +530,12 @@ function SidebarUpdateControl() {
       }}
     >
       {statusIcon}
+      {inRail && showUpdateIconState ? (
+        <span
+          aria-hidden
+          className="absolute top-2 right-2 size-1.5 rounded-full bg-info ring-2 ring-nav-rail"
+        />
+      ) : null}
     </button>
   );
 
@@ -559,7 +577,7 @@ function SidebarUpdateControl() {
           {!showReleaseNotesPopover ? (
             <TooltipPopup
               align="center"
-              side="top"
+              side={inRail ? "right" : "top"}
               variant={showUpdateDetails ? "glass" : "default"}
             >
               {idleTooltip?.detail ? (
@@ -587,7 +605,7 @@ function SidebarUpdateControl() {
               }
             }}
             ref={releaseNotesPopupRef}
-            side="top"
+            side={inRail ? "right" : "top"}
             tooltipStyle
           >
             <SidebarUpdateReleaseNotes

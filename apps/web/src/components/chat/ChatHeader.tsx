@@ -1,3 +1,4 @@
+import { WorkspacePageTitle } from "../WorkspacePageTitle";
 import {
   AuthOrchestrationOperateScope,
   type EnvironmentId,
@@ -197,134 +198,136 @@ export const ChatHeader = memo(function ChatHeader({
     }
   };
   return (
-    <div
-      className={cn(
-        "@container/thread-title flex min-w-0 flex-1 items-center gap-2",
-        rightPanelOpen ? "pr-10" : "pr-24",
-      )}
-      onContextMenu={handleHeaderContextMenu}
-    >
-      <nav
-        aria-label={gt("Thread breadcrumb")}
+    <WorkspacePageTitle>
+      <div
         className={cn(
-          "flex min-w-0 max-w-160 items-center text-xs",
-          renamingTitle !== null && "flex-1",
+          "@container/thread-title flex min-w-0 flex-1 items-center gap-2",
+          rightPanelOpen ? "pr-10" : "pr-24",
         )}
+        onContextMenu={handleHeaderContextMenu}
       >
-        {parentThreadLink ? (
-          <>
-            <span className={cn("flex min-w-0 shrink-[20]", PARENT_HIDE_CLASS)}>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      variant="ghost-muted"
-                      size="xs"
-                      className="min-w-0 max-w-full"
-                      aria-label={gt("Open parent thread: {title}", {
-                        title: parentThreadLink.title,
-                      })}
-                      onClick={() => onOpenThread(parentThreadLink.threadId)}
-                    />
-                  }
-                >
-                  <span className="min-w-0 truncate">{parentThreadLink.title}</span>
-                </TooltipTrigger>
-                <TooltipPopup side="bottom">{parentThreadLink.title}</TooltipPopup>
-              </Tooltip>
-            </span>
-            <span
-              aria-hidden
-              className={cn(
-                "shrink-0 px-0.5 text-muted-foreground/50 select-none",
-                PARENT_HIDE_CLASS,
-              )}
-            >
-              /
-            </span>
-          </>
-        ) : null}
-        {renamingTitle !== null ? (
-          <input
-            autoFocus
-            dir="auto"
-            aria-label={gt("Thread title")}
-            className="min-w-0 flex-1 rounded-sm bg-transparent px-1 text-sm font-medium text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
-            defaultValue={renamingTitle}
-            onBlur={(event) => {
-              if (renameCommittedRef.current) return;
-              if (
-                event.relatedTarget instanceof HTMLElement &&
-                event.relatedTarget.closest("button")
-              ) {
-                setRenaming(null);
-                return;
-              }
-              commitRename(event.currentTarget.value);
-            }}
-            onFocus={(event) => event.currentTarget.select()}
-            onKeyDown={handleRenameKeyDown}
-          />
-        ) : isServerThread ? (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  aria-current="page"
-                  aria-label={gt("Thread actions for {title}", { title: activeThreadTitle })}
-                  aria-haspopup="menu"
-                  onClick={openMenuFromTitle}
-                  onDoubleClick={canOperateThread ? handleTitleDoubleClick : undefined}
-                  className="group/thread-title inline-flex min-w-0 shrink cursor-pointer items-center gap-1 rounded-sm px-1 text-left text-sm font-medium text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                />
-              }
-            >
-              <h2 className="min-w-0 truncate" dir={textDirection(activeThreadTitle)}>
-                {activeThreadTitle}
-              </h2>
-              <ChevronDownIcon
+        <nav
+          aria-label={gt("Thread breadcrumb")}
+          className={cn(
+            "flex min-w-0 max-w-160 items-center text-xs",
+            renamingTitle !== null && "flex-1",
+          )}
+        >
+          {parentThreadLink ? (
+            <>
+              <span className={cn("flex min-w-0 shrink-[20]", PARENT_HIDE_CLASS)}>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="ghost-muted"
+                        size="xs"
+                        className="min-w-0 max-w-full"
+                        aria-label={gt("Open parent thread: {title}", {
+                          title: parentThreadLink.title,
+                        })}
+                        onClick={() => onOpenThread(parentThreadLink.threadId)}
+                      />
+                    }
+                  >
+                    <span className="min-w-0 truncate">{parentThreadLink.title}</span>
+                  </TooltipTrigger>
+                  <TooltipPopup side="bottom">{parentThreadLink.title}</TooltipPopup>
+                </Tooltip>
+              </span>
+              <span
                 aria-hidden
-                data-thread-title-chevron
-                className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/thread-title:opacity-100 group-focus-visible/thread-title:opacity-100"
-              />
-            </TooltipTrigger>
-            <TooltipPopup side="bottom">{activeThreadTitle}</TooltipPopup>
-          </Tooltip>
-        ) : (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <h2
-                  aria-current="page"
-                  aria-label={activeThreadTitle}
-                  className="min-w-0 shrink truncate px-1 text-sm font-medium text-foreground"
-                  dir={textDirection(activeThreadTitle)}
+                className={cn(
+                  "shrink-0 px-0.5 text-muted-foreground/50 select-none",
+                  PARENT_HIDE_CLASS,
+                )}
+              >
+                /
+              </span>
+            </>
+          ) : null}
+          {renamingTitle !== null ? (
+            <input
+              autoFocus
+              dir="auto"
+              aria-label={gt("Thread title")}
+              className="min-w-0 flex-1 rounded-sm bg-transparent px-1 text-sm font-medium text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+              defaultValue={renamingTitle}
+              onBlur={(event) => {
+                if (renameCommittedRef.current) return;
+                if (
+                  event.relatedTarget instanceof HTMLElement &&
+                  event.relatedTarget.closest("button")
+                ) {
+                  setRenaming(null);
+                  return;
+                }
+                commitRename(event.currentTarget.value);
+              }}
+              onFocus={(event) => event.currentTarget.select()}
+              onKeyDown={handleRenameKeyDown}
+            />
+          ) : isServerThread ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-current="page"
+                    aria-label={gt("Thread actions for {title}", { title: activeThreadTitle })}
+                    aria-haspopup="menu"
+                    onClick={openMenuFromTitle}
+                    onDoubleClick={canOperateThread ? handleTitleDoubleClick : undefined}
+                    className="group/thread-title inline-flex min-w-0 shrink cursor-pointer items-center gap-1 rounded-sm px-1 text-left text-sm font-medium text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  />
+                }
+              >
+                <h2 className="min-w-0 truncate" dir={textDirection(activeThreadTitle)}>
+                  {activeThreadTitle}
+                </h2>
+                <ChevronDownIcon
+                  aria-hidden
+                  data-thread-title-chevron
+                  className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/thread-title:opacity-100 group-focus-visible/thread-title:opacity-100"
                 />
-              }
-            >
-              {activeThreadTitle}
+              </TooltipTrigger>
+              <TooltipPopup side="bottom">{activeThreadTitle}</TooltipPopup>
+            </Tooltip>
+          ) : (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <h2
+                    aria-current="page"
+                    aria-label={activeThreadTitle}
+                    className="min-w-0 shrink truncate px-1 text-sm font-medium text-foreground"
+                    dir={textDirection(activeThreadTitle)}
+                  />
+                }
+              >
+                {activeThreadTitle}
+              </TooltipTrigger>
+              <TooltipPopup side="bottom">{activeThreadTitle}</TooltipPopup>
+            </Tooltip>
+          )}
+        </nav>
+        {renamingTitle === null && activeThreadLinkOrigin ? (
+          <Tooltip>
+            <TooltipTrigger render={<Badge variant="info" size="sm" />}>
+              <T>
+                From <Var>{activeThreadLinkOrigin}</Var>
+              </T>
             </TooltipTrigger>
-            <TooltipPopup side="bottom">{activeThreadTitle}</TooltipPopup>
+            <TooltipPopup side="bottom">
+              <T>
+                Started by an agent on <Var>{activeThreadLinkOrigin}</Var> through a linked
+                environment.
+              </T>
+            </TooltipPopup>
           </Tooltip>
-        )}
-      </nav>
-      {renamingTitle === null && activeThreadLinkOrigin ? (
-        <Tooltip>
-          <TooltipTrigger render={<Badge variant="info" size="sm" />}>
-            <T>
-              From <Var>{activeThreadLinkOrigin}</Var>
-            </T>
-          </TooltipTrigger>
-          <TooltipPopup side="bottom">
-            <T>
-              Started by an agent on <Var>{activeThreadLinkOrigin}</Var> through a linked
-              environment.
-            </T>
-          </TooltipPopup>
-        </Tooltip>
-      ) : null}
-      {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
-    </div>
+        ) : null}
+        {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
+      </div>
+    </WorkspacePageTitle>
   );
 });

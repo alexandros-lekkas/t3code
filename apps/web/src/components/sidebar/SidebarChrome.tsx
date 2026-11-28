@@ -4,14 +4,8 @@ import { useGT } from "gt-react";
 import { memo } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 
-import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
-import {
-  resolveEnvironmentIdentificationPillLabel,
-  useEnvironmentStageLabel,
-} from "../SidebarStageBackdrop";
-import { Badge } from "../ui/badge";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -23,6 +17,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { IssueGlyph } from "../issue/issuePresentation";
+import { EnvironmentIdentificationPill } from "./EnvironmentIdentificationPill";
 import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
@@ -35,20 +30,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
 }: {
   isElectron: boolean;
 }) {
-  const stageLabel = useEnvironmentStageLabel();
-  const environmentIdentificationMode = useEnvironmentIdentificationMode();
   const gt = useGT();
-  // The header has no artwork: every identification mode but "none" names the channel in a pill.
-  const pillLabel =
-    environmentIdentificationMode === "none"
-      ? null
-      : resolveEnvironmentIdentificationPillLabel(
-          environmentIdentificationMode === "nightly-artwork"
-            ? "nightly"
-            : environmentIdentificationMode === "dev-artwork"
-              ? "dev"
-              : stageLabel,
-        );
 
   return (
     // The titlebar row, not a padded header: the sidebar toggle and the back/forward pair float
@@ -67,15 +49,8 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           aria-label={gt("Toggle main sidebar")}
         />
       </div>
-      <div className="relative z-10 flex h-8 min-w-0 flex-1 items-center overflow-hidden py-0.5">
-        {pillLabel ? (
-          <div className="ml-auto flex h-7 items-center">
-            <Badge data-environment-identification="pill" size="sm" variant="secondary">
-              {pillLabel}
-            </Badge>
-          </div>
-        ) : null}
-      </div>
+      {/* The sheet has no rail to carry the channel name. */}
+      <EnvironmentIdentificationPill className="relative z-10 ml-auto md:hidden" />
     </div>
   );
 });

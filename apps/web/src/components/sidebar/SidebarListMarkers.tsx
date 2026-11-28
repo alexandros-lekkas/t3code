@@ -127,6 +127,17 @@ export function SidebarSectionHeader(props: {
         ? "snoozed"
         : "settled";
   const tone = props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted";
+  // An empty shelf has no heading: the count bar names it, and a drag gets the shelf's own
+  // placeholder to drop on. The marker stays in the list, zero-height, for the sort order.
+  if (props.count === 0) {
+    return (
+      <SortableSidebarMarker
+        marker={props.marker}
+        data-testid={`sidebar-${props.marker}`}
+        className="relative mx-0.5 -mb-px h-0"
+      />
+    );
+  }
   return (
     <SortableSidebarMarker
       marker={props.marker}
