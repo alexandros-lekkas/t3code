@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import { useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -63,7 +63,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   return (
     <div
       className={cn(
-        "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3",
+        "relative col-span-full flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3",
         isElectron && "drag-region",
       )}
     >
@@ -219,7 +219,7 @@ function SidebarUtilityItem({
             </SidebarMenuButton>
           }
         />
-        <TooltipPopup side="top">{label}</TooltipPopup>
+        <TooltipPopup side="right">{label}</TooltipPopup>
       </Tooltip>
     </SidebarMenuItem>
   );
@@ -269,16 +269,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   return (
-    <SidebarMenu className="flex-row items-center">
+    <SidebarMenu className="items-center">
       {isOnUtilityPage ? (
-        <SidebarMenuItem className="min-w-0 flex-1">
-          <SidebarMenuButton onClick={handleBackClick}>
-            <ArrowLeftIcon />
-            <span>
-              <T>Back</T>
-            </span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        <SidebarUtilityItem icon={<ArrowLeftIcon />} label={gt("Back")} onClick={handleBackClick} />
       ) : (
         <>
           <SidebarUtilityItem
@@ -307,18 +300,28 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           />
         </>
       )}
-      <SidebarThreadUndoNotice />
-      <SidebarUpdatePill />
     </SidebarMenu>
   );
 });
 
+/**
+ * The icon rail down the sidebar's left edge, and above the search dock the notices that used
+ * to share the footer with those icons (see the grid on SidebarFolderDrop).
+ */
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
   return (
-    <SidebarFooter>
-      <SidebarProviderUpdatePill />
-      <SidebarUpdateArchitectureWarning />
-      <SidebarUtilityMenu />
-    </SidebarFooter>
+    <>
+      <SidebarFooter className="col-start-1 row-start-2 row-end-5 justify-end">
+        <SidebarUtilityMenu />
+      </SidebarFooter>
+      <div className="col-start-2 row-start-3 flex flex-col gap-2 pe-(--sidebar-content-inset)">
+        <SidebarProviderUpdatePill />
+        <SidebarUpdateArchitectureWarning />
+        <SidebarMenu className="flex-row items-center">
+          <SidebarThreadUndoNotice />
+          <SidebarUpdatePill />
+        </SidebarMenu>
+      </div>
+    </>
   );
 });

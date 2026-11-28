@@ -3375,7 +3375,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     id="sidebar-thread-search-results"
                     role="listbox"
                     aria-label={gt("Thread search results")}
-                    className="flex flex-col gap-px"
+                    className="mt-auto flex flex-col gap-px"
                   >
                     {threadSearchResults.map((thread, index) => {
                       const threadKey = scopedThreadKey(
@@ -3514,7 +3514,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     // controls.
                     role="presentation"
                     className={cn(
-                      "relative flex flex-col gap-px",
+                      // Fork layout: rows sit at the bottom, above the search dock, so the shelf
+                      // headers give up their own bottom pin.
+                      "relative flex flex-col gap-px [&>li.mt-auto]:mt-0 [&>li:first-child]:mt-auto",
                       sidebarListItems.length > 0 && "flex-1",
                       actionSweep !== null && "**:pointer-events-none",
                       // Projected rows (two boundary labels, two hints) extend the scroll range; a range that
