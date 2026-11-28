@@ -3,7 +3,8 @@
  * (`[data-layout-resizing]` in index.css) fades that page out and back in at its new width.
  * Handle drags and window resizes run no CSS transition, so they stay live.
  */
-export function layoutResizeFade(root: HTMLElement): () => void {
+export function layoutResizeFade(root: HTMLElement | null): (() => void) | undefined {
+  if (root === null) return undefined;
   // What each transitioning panel squeezes: the whole page (a sidebar) or the chat column beside it.
   const resizing = new Map<EventTarget, "page" | "column">();
   const scopeOf = (event: TransitionEvent) => {
