@@ -30,7 +30,6 @@ import {
   describeComposerEffort,
 } from "./ComposerModelEffort";
 import { TraitsPicker } from "./TraitsPicker";
-import { TraitsPicker } from "./TraitsPicker";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
 
