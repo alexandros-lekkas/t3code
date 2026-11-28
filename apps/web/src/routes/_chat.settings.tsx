@@ -33,11 +33,11 @@ function RestoreDeviceDefaultsButton({ onRestored }: { onRestored: () => void })
   return (
     <Button
       size="xs"
-      variant="ghost"
+      variant="ghost-muted"
       disabled={changedSettingLabels.length === 0}
       onClick={() => void restoreDefaults()}
     >
-      <RotateCcwIcon className="size-3.5" />
+      <RotateCcwIcon className="size-3" />
       <span className="max-sm:sr-only">
         <T>Restore device defaults</T>
       </span>
@@ -155,8 +155,11 @@ function SettingsContentLayout() {
     <AppRouteModal label={gt("Settings")}>
       <div className="relative flex min-h-0 flex-1">
         <SettingsSidebarNav pathname={location.pathname} />
-        <div {...contentArea} className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <header className="flex h-12 shrink-0 items-center gap-3 ps-5 pe-2">
+        <div
+          {...contentArea}
+          className="flex min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground"
+        >
+          <header className="flex h-(--workspace-topbar-height) shrink-0 items-center gap-3 ps-5 pe-3">
             <SettingsBreadcrumb pathname={location.pathname} />
             <div className="ms-auto flex shrink-0 items-center gap-1">
               {location.pathname === "/settings/general" ? (

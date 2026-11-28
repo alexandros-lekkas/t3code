@@ -596,37 +596,37 @@ function ProcessTable({
           </colgroup>
           <thead className="sticky top-0 z-10 border-b border-border/60 bg-card text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2 font-semibold sm:pl-5">
+              <th className="px-4 py-2 font-normal sm:pl-5">
                 <T>Process</T>
               </th>
-              <th className="px-3 py-2 font-semibold">
+              <th className="px-3 py-2 font-normal">
                 <T>Category</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>CPU</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>CPU Time</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Memory</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Read/s</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Write/s</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Read Total</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Write Total</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>PID</T>
               </th>
-              <th className="px-2 py-2 text-right font-semibold sm:pr-4">
+              <th className="px-2 py-2 text-right font-normal sm:pr-4">
                 <T>Kill</T>
               </th>
             </tr>
@@ -725,31 +725,31 @@ function HistoryProcessTable({
           </colgroup>
           <thead className="sticky top-0 z-10 border-b border-border/60 bg-card text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2 font-semibold sm:pl-5">
+              <th className="px-4 py-2 font-normal sm:pl-5">
                 <T>Process</T>
               </th>
-              <th className="px-3 py-2 font-semibold">
+              <th className="px-3 py-2 font-normal">
                 <T>Category</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>CPU Time</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Peak CPU</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Peak Mem</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Read</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Write</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Samples</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold sm:pr-5">
+              <th className="px-3 py-2 text-right font-normal sm:pr-5">
                 <T>PID</T>
               </th>
             </tr>
@@ -825,22 +825,22 @@ function AttributionTable({ entries }: { entries: ReadonlyArray<ResourceAttribut
         </colgroup>
         <thead className="border-b border-border/60 text-xs text-muted-foreground">
           <tr>
-            <th className="px-4 py-2 font-semibold sm:pl-5">
+            <th className="px-4 py-2 font-normal sm:pl-5">
               <T>Component</T>
             </th>
-            <th className="px-3 py-2 font-semibold">
+            <th className="px-3 py-2 font-normal">
               <T>Operation</T>
             </th>
-            <th className="px-3 py-2 text-right font-semibold">
+            <th className="px-3 py-2 text-right font-normal">
               <T>Logical Read</T>
             </th>
-            <th className="px-3 py-2 text-right font-semibold">
+            <th className="px-3 py-2 text-right font-normal">
               <T>Logical Write</T>
             </th>
-            <th className="px-3 py-2 text-right font-semibold">
+            <th className="px-3 py-2 text-right font-normal">
               <T>Count</T>
             </th>
-            <th className="px-3 py-2 text-right font-semibold sm:pr-5">
+            <th className="px-3 py-2 text-right font-normal sm:pr-5">
               <T>Time</T>
             </th>
           </tr>

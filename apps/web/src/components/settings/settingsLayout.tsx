@@ -269,6 +269,16 @@ export function SettingsSection({
   );
 }
 
+/** Search and filters for a section's list, as the first row of its card. */
+export function SettingsToolbar({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+  return (
+    <div
+      {...props}
+      className={cn("flex flex-wrap items-center gap-2 px-3 py-2.5 sm:px-4", className)}
+    />
+  );
+}
+
 /**
  * A muted line inside a card, padded like a row: a list summary, "N more",
  * or why a list is partial.

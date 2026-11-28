@@ -136,7 +136,9 @@ export function AppRouteModal({
             aria-label={label}
             data-slot="dialog-popup"
             data-app-modal=""
-            className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background max-sm:pt-(--app-modal-top-inset) max-sm:pb-safe text-foreground outline-none transition-[opacity,scale] duration-150 ease-out [-webkit-app-region:no-drag] data-ending-style:scale-[0.985] data-ending-style:opacity-0 data-starting-style:scale-[0.985] data-starting-style:opacity-0 sm:max-h-[60rem] sm:max-w-[80rem] sm:rounded-2xl sm:border sm:shadow-2xl/40"
+            // The raised dialog surface: lit hairline edge and the deep dialog drop. Pages fill it
+            // with their own canvas, so the popover fill only shows through the edge.
+            className="dialog-glass surface-raised dialog-motion relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden text-foreground outline-none [-webkit-app-region:no-drag] max-sm:pt-(--app-modal-top-inset) max-sm:pb-safe sm:max-h-[60rem] sm:max-w-[80rem] sm:rounded-2xl sm:border"
           >
             {/* The emptied strip still moves the window, as the titlebar it replaces does. */}
             <div

@@ -181,7 +181,7 @@ function DiagnosticsTable({
               <th
                 key={header}
                 className={cn(
-                  "whitespace-nowrap px-4 py-2.5 font-semibold first:sm:pl-5 last:sm:pr-5",
+                  "whitespace-nowrap px-4 py-2.5 font-normal first:sm:pl-5 last:sm:pr-5",
                   !columnWidths && index === headers.length - 1 && "w-px",
                 )}
               >
@@ -378,25 +378,25 @@ function ProcessDiagnosticsTable({
           </colgroup>
           <thead className="sticky top-0 z-10 border-b border-border/60 bg-card text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2 font-semibold sm:pl-5">
+              <th className="px-4 py-2 font-normal sm:pl-5">
                 <T>Name</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>CPU</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Memory</T>
               </th>
-              <th className="px-3 py-2 font-semibold">
+              <th className="px-3 py-2 font-normal">
                 <T>Command</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>PID</T>
               </th>
-              <th className="px-3 py-2 font-semibold">
+              <th className="px-3 py-2 font-normal">
                 <T>Type</T>
               </th>
-              <th className="p-2 text-right font-semibold sm:pr-4">
+              <th className="p-2 text-right font-normal sm:pr-4">
                 <T>Kill</T>
               </th>
             </tr>
@@ -625,28 +625,28 @@ function ProcessResourceHistoryTable({
           </colgroup>
           <thead className="sticky top-0 z-10 border-b border-border/60 bg-card text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2 font-semibold sm:pl-5">
+              <th className="px-4 py-2 font-normal sm:pl-5">
                 <T>Process</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>CPU Time</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Current</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Average</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Peak</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">
+              <th className="px-3 py-2 text-right font-normal">
                 <T>Max Mem</T>
               </th>
-              <th className="px-3 py-2 font-semibold">
+              <th className="px-3 py-2 font-normal">
                 <T>Command</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold sm:pr-5">
+              <th className="px-3 py-2 text-right font-normal sm:pr-5">
                 <T>PID</T>
               </th>
             </tr>
@@ -1351,19 +1351,19 @@ function DiagnosticsSettingsBody() {
               </colgroup>
               <thead className="border-b border-border/60 text-xs text-muted-foreground">
                 <tr>
-                  <th className="whitespace-nowrap px-4 py-2.5 font-semibold sm:pl-5">
+                  <th className="whitespace-nowrap px-4 py-2.5 font-normal sm:pl-5">
                     <T>Time</T>
                   </th>
-                  <th className="whitespace-nowrap px-4 py-2.5 font-semibold">
+                  <th className="whitespace-nowrap px-4 py-2.5 font-normal">
                     <T>Level</T>
                   </th>
-                  <th className="whitespace-nowrap px-4 py-2.5 font-semibold">
+                  <th className="whitespace-nowrap px-4 py-2.5 font-normal">
                     <T>Span</T>
                   </th>
-                  <th className="whitespace-nowrap px-4 py-2.5 font-semibold">
+                  <th className="whitespace-nowrap px-4 py-2.5 font-normal">
                     <T>Message</T>
                   </th>
-                  <th className="whitespace-nowrap px-4 py-2.5 font-semibold sm:pr-5">
+                  <th className="whitespace-nowrap px-4 py-2.5 font-normal sm:pr-5">
                     <T>Trace</T>
                   </th>
                 </tr>
