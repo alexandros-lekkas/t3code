@@ -1350,6 +1350,55 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
+/* Fork palette (Cogenly look): a cool near-black canvas, neutral primary in place of blue, and
+   quieter borders. Kept in one block after upstream's defaults so upstream merges never touch it;
+   named themes below still override it. */
+:root {
+  --foreground: var(--color-zinc-800);
+  --card-foreground: var(--color-zinc-800);
+  --popover-foreground: var(--color-zinc-800);
+  --primary: #141416;
+  --message-surface: var(--accent);
+  --ring: color-mix(in srgb, var(--foreground) 55%, transparent);
+
+  @variant dark {
+    --background: #0d0d0f;
+    --surface-raised: #121417;
+    --foreground: #f2f4f7;
+    --card: #16181b;
+    --card-foreground: #f2f4f7;
+    --popover: #16181b;
+    --popover-foreground: #f2f4f7;
+    --primary: #f2f4f7;
+    --primary-foreground: #0d0d0f;
+    --ring: color-mix(in srgb, var(--foreground) 45%, transparent);
+    --muted-foreground: #7d7f84;
+    --message-surface: #131518;
+    --border: --alpha(var(--color-white) / 6%);
+    --input: --alpha(var(--color-white) / 8%);
+    --update-foreground: var(--primary);
+  }
+}
+
+[data-app-sidebar] {
+  --foreground: var(--color-zinc-800);
+  --card-foreground: var(--color-zinc-800);
+  --sidebar-foreground: var(--color-zinc-800);
+
+  @variant dark {
+    --background: #0d0d0f;
+    --foreground: #f2f4f7;
+    --card: #0d0d0f;
+    --accent: #191b1e;
+    --muted: #0b0b0d;
+    --muted-foreground: #7d7f84;
+    --sidebar-row-hover: #141718;
+    --sidebar-row-active: #191b1e;
+    --sidebar-row-selected: #191b1e;
+    --secondary-label: #7d7f84;
+  }
+}
+
 /* Theme files are expressed in app color roles and mapped to the existing
    semantic surface tokens here. Keep this block after the sidebar-version
    compatibility overrides so both navigation implementations receive the
