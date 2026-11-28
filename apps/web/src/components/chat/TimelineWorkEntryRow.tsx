@@ -39,13 +39,7 @@ import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 import { workGroupImageGallery } from "./markdownImageGallery";
 import { McpSignInAction } from "./McpSignInAction";
 import * as DateTime from "effect/DateTime";
-import {
-  ChevronRightIcon,
-  CircleAlertIcon,
-  ExternalLinkIcon,
-  XIcon,
-  RotateCcwIcon,
-} from "lucide-react";
+import { CircleAlertIcon, ExternalLinkIcon, XIcon, RotateCcwIcon } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
 import { useAssetUrls } from "../../assets/assetUrls";
 import { observeResize } from "../../lib/observeResize";
@@ -688,18 +682,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           !toolIconAcceptsTint(entryToolIcon) ? (
             <XIcon aria-hidden className={cn("size-3 shrink-0", failedToolIconClassName)} />
           ) : null}
-          {canExpandProjectedItem ? (
-            <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden>
-              <ChevronRightIcon
-                className={cn(
-                  "size-3 shrink-0 text-icon-muted opacity-70 transition-transform duration-200",
-                  expanded && "rotate-90",
-                )}
-              />
-            </span>
-          ) : null}
         </>
       }
+      disclosure={canExpandProjectedItem ? expanded : undefined}
     >
       {expanded && viewedImage && threadRef ? (
         <WorkLogDetails kind="media">

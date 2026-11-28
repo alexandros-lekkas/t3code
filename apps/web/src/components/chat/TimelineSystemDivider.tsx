@@ -9,30 +9,23 @@ export function TimelineSystemDivider(props: {
   readonly detail?: ReactNode | null;
   readonly tone?: "neutral" | "danger";
   readonly icon?: LucideIcon;
+  readonly iconClassName?: string;
+  /** Shown in a tooltip when hovering the label, e.g. when it happened. */
+  readonly hint?: ReactNode;
   readonly showDetailSeparator?: boolean;
-  readonly wrapDetail?: boolean;
   readonly actionLabel?: string;
   readonly onAction?: () => void;
 }) {
   const Icon = props.icon;
   const content = (
     <>
-      <span
-        className={cn(
-          "inline-flex items-baseline gap-1.5 align-baseline font-medium",
-          props.wrapDetail && "shrink-0 whitespace-nowrap",
-        )}
-      >
-        {Icon ? <Icon className="size-3 shrink-0 self-center" /> : null}
-        {props.label}
-      </span>
+      {Icon ? <Icon className={cn("size-3 shrink-0", props.iconClassName)} /> : null}
+      <span className="font-medium">{props.label}</span>
       {props.detail ? (
         <span
           className={cn(
-            "min-w-0 opacity-70",
-            props.wrapDetail ? "ml-1.5 wrap-anywhere" : "inline-flex items-center",
-            typeof props.detail === "string" &&
-              (props.wrapDetail ? "whitespace-pre-wrap" : "max-w-80 truncate"),
+            "inline-flex min-w-0 items-center opacity-70",
+            typeof props.detail === "string" && "max-w-80 truncate",
           )}
         >
           {props.showDetailSeparator === false ? null : "·\u00a0"}
@@ -58,10 +51,7 @@ export function TimelineSystemDivider(props: {
                 type="button"
                 aria-label={props.actionLabel}
                 onClick={props.onAction}
-                className={cn(
-                  "min-w-0 cursor-pointer rounded-full border border-border/70 bg-background px-2.5 py-1 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
-                  props.wrapDetail ? "text-center" : "flex items-center gap-1.5",
-                )}
+                className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/70 bg-background px-2.5 py-1 transition-colors state-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
               />
             }
           >
@@ -69,13 +59,19 @@ export function TimelineSystemDivider(props: {
           </TooltipTrigger>
           <TooltipPopup side="top">{props.actionLabel}</TooltipPopup>
         </Tooltip>
+      ) : props.hint ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span className="flex min-w-0 flex-wrap items-center justify-center gap-1.5 rounded-full px-2 py-1" />
+            }
+          >
+            {content}
+          </TooltipTrigger>
+          <TooltipPopup side="top">{props.hint}</TooltipPopup>
+        </Tooltip>
       ) : (
-        <span
-          className={cn(
-            "min-w-0 rounded-full px-2 py-1",
-            props.wrapDetail ? "text-center" : "flex flex-wrap items-center justify-center gap-1.5",
-          )}
-        >
+        <span className="flex min-w-0 flex-wrap items-center justify-center gap-1.5 rounded-full px-2 py-1">
           {content}
         </span>
       )}

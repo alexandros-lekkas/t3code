@@ -754,6 +754,7 @@ function WorkGroupHeader(props: {
         props.failed ? gt("{label}, tool call failed", { label: props.label }) : props.label
       }
       aria-expanded={props.expanded}
+      disclosure={props.expanded}
       onClick={props.onToggle}
       icon={
         <ToolActivityIconView

@@ -7,6 +7,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { ChevronRightIcon } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 const GroupedRows = createContext(false);
@@ -49,14 +50,47 @@ type RowContent = {
   label: ReactNode;
   trailing?: ReactNode;
   wrapLabel?: boolean;
+  /**
+   * Open state of an expandable row. The chevron sits right after the label, so it turns in
+   * one spot instead of riding the row's far edge. Omit it for rows with nothing to expand.
+   */
+  disclosure?: boolean | undefined;
 };
+
+/**
+ * The timeline's disclosure glyph: points right when closed and turns down when open.
+ * `reveal` keeps a closed one hidden until its `group/timeline-row` is hovered or focused.
+ */
+export function WorkLogChevron({ open, reveal = false }: { open: boolean; reveal?: boolean }) {
+  return (
+    <ChevronRightIcon
+      aria-hidden
+      data-slot="disclosure-chevron"
+      className={cn(
+        "size-3 shrink-0 text-icon-muted transition-[rotate,opacity] duration-200 ease-out motion-reduce:transition-none",
+        open && "rotate-90",
+        reveal && !open
+          ? "opacity-0 group-focus-within/timeline-row:opacity-70 group-hover/timeline-row:opacity-70"
+          : "opacity-70",
+      )}
+    />
+  );
+}
 
 const focusRingClassName =
   "rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70";
 
 type LineProps = Omit<ComponentProps<"div">, "className" | "style" | "children">;
 
-function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowContent & LineProps) {
+function WorkLogLine({
+  icon,
+  label,
+  trailing,
+  wrapLabel,
+  disclosure,
+  ...lineProps
+}: RowContent & LineProps) {
+  const expandable = disclosure !== undefined;
   return (
     <div
       {...lineProps}
@@ -76,12 +110,21 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
         ) : null}
         <div
           className={cn(
-            "min-w-0 flex-1 text-secondary-label",
+            "min-w-0 text-secondary-label",
+            !expandable && "flex-1",
             !wrapLabel && "truncate [&_*]:whitespace-nowrap",
           )}
         >
           {label}
         </div>
+        {expandable ? (
+          <>
+            <span className="flex size-4 shrink-0 items-center justify-center self-center">
+              <WorkLogChevron open={disclosure} reveal />
+            </span>
+            <span className="min-w-0 flex-1" />
+          </>
+        ) : null}
       </div>
       {trailing}
     </div>
@@ -103,12 +146,19 @@ export function WorkLogButton({
   label,
   trailing,
   wrapLabel = false,
+  disclosure,
   ...buttonProps
 }: RowContent & Omit<ComponentProps<"button">, "className" | "style" | "children">) {
   const className = useRowClassName(true);
   return (
     <button {...buttonProps} type="button" className={className}>
-      <WorkLogLine icon={icon} label={label} trailing={trailing} wrapLabel={wrapLabel} />
+      <WorkLogLine
+        icon={icon}
+        label={label}
+        trailing={trailing}
+        wrapLabel={wrapLabel}
+        disclosure={disclosure}
+      />
     </button>
   );
 }
@@ -126,6 +176,7 @@ export function WorkLogRow({
   label,
   trailing,
   wrapLabel = false,
+  disclosure,
   toggle,
   children,
   ...rowProps
@@ -141,6 +192,7 @@ export function WorkLogRow({
         label={label}
         trailing={trailing}
         wrapLabel={wrapLabel}
+        disclosure={disclosure}
       />
       {toggle ? <div id={detailsId}>{children}</div> : children}
     </div>
@@ -178,7 +230,7 @@ export function WorkLogDetails({
       className={cn(
         "cursor-auto",
         kind === "text"
-          ? "ms-7 flex max-h-96 flex-col gap-3 overflow-auto px-0.5 py-1 select-text"
+          ? "scroll-fade-y ms-7 flex max-h-96 flex-col gap-3 overflow-auto px-0.5 py-1 select-text"
           : kind === "panel"
             ? "mt-0.5 mb-1.5 pb-2"
             : "mt-1",

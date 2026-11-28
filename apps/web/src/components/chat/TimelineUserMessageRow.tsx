@@ -100,8 +100,12 @@ import {
 const MEDIA_EDGE_CLASS_NAME =
   "relative after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/9 dark:after:ring-white/12";
 
-// A faint inset hairline, so the bubble's fill can sit barely above the canvas.
-const BUBBLE_EDGE_CLASS_NAME = "ring-1 ring-inset ring-foreground/5";
+const BUBBLE_SHAPE_CLASS_NAME = "message-bubble relative min-w-0 text-message-foreground";
+// message-bubble sets padding and every corner, so variants override with `!`.
+const BUBBLE_UNPADDED_CLASS_NAME = "p-0!";
+// The fill sits barely above the canvas, with a faint edge lit from the top left.
+const BUBBLE_SURFACE_CLASS_NAME =
+  "corner-glow [--corner-glow:4%] border border-(--surface-edge,rgb(255_255_255/4%)) bg-message shadow-(--surface-halo,none)";
 
 const BUBBLE_CHIP_CLASS_NAME =
   "[&_[data-slot=context-chip]]:[--context-chip-message-ink:var(--context-chip-message)]";
@@ -317,7 +321,10 @@ function AutomationMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mess
   const bodyMounted = expanded || ctx.findActive;
 
   return (
-    <div className="group flex flex-col items-end gap-1" data-user-message-attribution="automation">
+    <div
+      className="group flex flex-col items-end gap-1 pe-(--chat-content-inset)"
+      data-user-message-attribution="automation"
+    >
       {row.message.inputIntent === "steer" ||
       row.message.inputIntent === "promoted_queued_to_steer" ? (
         <UserMessageIntentMarker
@@ -327,8 +334,9 @@ function AutomationMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mess
       ) : null}
       <div
         className={cn(
-          "min-w-0 max-w-[80%] rounded-2xl bg-message text-message-foreground",
-          BUBBLE_EDGE_CLASS_NAME,
+          BUBBLE_SHAPE_CLASS_NAME,
+          BUBBLE_UNPADDED_CLASS_NAME,
+          BUBBLE_SURFACE_CLASS_NAME,
           BUBBLE_CHIP_CLASS_NAME,
           expanded && "w-full",
         )}
@@ -357,7 +365,7 @@ function AutomationMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mess
       </div>
       <UserMessageProjectedStatus row={row} />
       {expanded ? (
-        <div className="flex w-full max-w-[80%] items-center justify-end pe-1 text-xs tabular-nums opacity-0 transition-opacity duration-200 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover:opacity-100">
+        <div className="flex w-full max-w-[72%] items-center justify-end pe-1 text-xs tabular-nums opacity-0 transition-opacity duration-200 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover:opacity-100">
           <div className="flex shrink-0 items-center gap-2">
             {scheduledTaskId ? (
               <Link
@@ -906,7 +914,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
   );
   return (
     <div
-      className="group @container flex flex-col items-end gap-1"
+      className="group @container flex flex-col items-end gap-1 pe-(--chat-content-inset)"
       data-user-message-attribution={folded ? "agent" : undefined}
     >
       {userMessage.attribution === "t3code" ? (
@@ -932,7 +940,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         />
       ) : null}
       {mediaAboveText ? (
-        <div className="flex max-w-[80%] justify-end">
+        <div className="flex max-w-[72%] justify-end">
           {/* The heading leads the media so screen readers reach it before the images. */}
           <MessageAuthorHeading>
             {gt("You", { $context: "author of the user's own message" })}
@@ -942,17 +950,14 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
       ) : null}
       <div
         className={cn(
-          "relative min-w-0 max-w-[80%] rounded-2xl text-message-foreground",
-          (mediaAboveText || row.groupedWithPrevious) && "rounded-tr-md",
-          row.groupedWithNext && "rounded-br-md",
+          BUBBLE_SHAPE_CLASS_NAME,
+          (mediaAboveText || row.groupedWithPrevious) && "rounded-tr-md!",
+          row.groupedWithNext && "rounded-br-md!",
           BUBBLE_CHIP_CLASS_NAME,
           userMessage.attribution === "guest"
             ? guestBubbleClassName(false)
-            : !mediaOnly &&
-                !fileCardsOnly &&
-                !audioOnly &&
-                cn("bg-message", BUBBLE_EDGE_CLASS_NAME),
-          !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "px-3.5 py-2.5",
+            : !mediaOnly && !fileCardsOnly && !audioOnly && BUBBLE_SURFACE_CLASS_NAME,
+          (folded || mediaOnly || fileCardsOnly || audioOnly) && BUBBLE_UNPADDED_CLASS_NAME,
           folded && expanded && "w-full",
         )}
         data-user-message-bubble=""
@@ -1118,7 +1123,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
         {floatActions ? (
           <div
             className={cn(
-              "absolute end-full top-1/2 me-2 hidden w-max max-w-[calc(20cqw-0.5rem)] -translate-y-1/2 @min-[37rem]:flex",
+              "absolute end-full top-1/2 me-2 hidden w-max max-w-[calc(28cqw-0.5rem)] -translate-y-1/2 @min-[37rem]:flex",
               ACTIONS_REVEAL_CLASS_NAME,
             )}
           >
@@ -1130,7 +1135,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
       {!folded || expanded ? (
         <div
           className={cn(
-            "flex w-full max-w-[80%] justify-end pe-1",
+            "flex w-full max-w-[72%] justify-end pe-1",
             floatActions && "@min-[37rem]:hidden",
             ACTIONS_REVEAL_CLASS_NAME,
           )}

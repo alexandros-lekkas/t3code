@@ -44,7 +44,7 @@ import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
   BotIcon,
   ChevronRightIcon,
-  CircleStopIcon,
+  SquareIcon,
   ArrowRightLeftIcon,
   ArrowRightIcon,
   EraserIcon,
@@ -87,11 +87,12 @@ export function V2LifecycleRow(props: {
   const gt = useGT();
   if (item.type === "run_interrupt_result") {
     return (
+      // A stop is the user's choice, so it reads calm; the reason waits in the tooltip.
       <TimelineSystemDivider
-        label={gt("Run interrupted")}
-        detail={item.message}
-        icon={CircleStopIcon}
-        wrapDetail
+        label={gt("Stopped", { $context: "how a workflow run ended" })}
+        icon={SquareIcon}
+        iconClassName="size-2 fill-current"
+        hint={item.message}
       />
     );
   }
