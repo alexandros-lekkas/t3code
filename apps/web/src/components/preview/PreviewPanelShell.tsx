@@ -158,6 +158,7 @@ function PreviewPanelShellFrame(
       {...(props.workspaceArea ? panelArea : {})}
       data-workspace-focus-key={props.workspaceFocusKey}
       data-workspace-unavailable={collapsible && !open ? "true" : undefined}
+      data-layout-resize-panel={isInline ? "" : undefined}
       onMouseDown={props.onMouseDown}
       onMouseUp={props.onMouseUp}
       className={cn(

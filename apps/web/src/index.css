@@ -1424,6 +1424,21 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
+/* While an animated panel changes the page's width (layoutResizeFade.ts), the page fades out and
+   comes back at its new width, so text never rewraps in view. Out is quick; in is the default. */
+[data-slot="sidebar-inset"] > *,
+[data-chat-column] {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 160ms ease-out;
+  }
+}
+
+[data-layout-resizing="page"] [data-slot="sidebar-inset"] > *,
+[data-layout-resizing] [data-chat-column] {
+  opacity: 0;
+  transition-duration: 70ms;
+}
+
 html .chat-markdown :not(pre) > code {
   border-color: var(--contrast-border);
   border-radius: 0.375rem;
