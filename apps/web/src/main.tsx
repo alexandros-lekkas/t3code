@@ -9,6 +9,7 @@ import { hasCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
+import { BootSplashHandoff } from "./bootSplash";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
 
@@ -29,6 +30,8 @@ const managedAuthShellModule =
       : import("./components/clerk/BrowserManagedAuthShell")
     : null;
 
+// The index.html boot splash is an overlay beside #root; BootSplashHandoff dissolves it after
+// React's first commit.
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
@@ -44,6 +47,7 @@ export const startup = Promise.all([
         ) : (
           app
         )}
+        <BootSplashHandoff />
       </React.StrictMode>,
     );
   })
