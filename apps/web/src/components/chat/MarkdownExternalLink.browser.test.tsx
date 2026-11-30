@@ -46,8 +46,9 @@ it.each(["plain", "formatted"] as const)(
       expect(anchor.querySelectorAll("*")).toHaveLength(initialElementCount);
       if (kind === "formatted")
         expect(anchor.querySelector("strong")?.textContent).toBe(" details");
+      // A table keeps its natural width and scrolls; the cell's 24rem cap bounds it.
       expect(table.scrollWidth).toBeLessThanOrEqual(
-        screen.container.firstElementChild!.clientWidth,
+        24 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
       );
     });
   },

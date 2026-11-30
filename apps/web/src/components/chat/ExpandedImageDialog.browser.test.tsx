@@ -135,6 +135,9 @@ describe("ExpandedImageDialog", () => {
     const viewport = viewportLocator.element() as HTMLElement;
     const image = screen.getByRole("img", { name: "large.png" }).element() as HTMLElement;
     await vi.waitFor(() => expect(image.style.width).not.toBe(""));
+    // The popup scales in on mount, and a client rect includes that scale.
+    const popup = image.closest('[role="dialog"]')!;
+    await vi.waitFor(() => expect(getComputedStyle(popup).scale).toBe("1"));
     const fitWidth = image.getBoundingClientRect().width;
     const wheels: { ctrlKey: boolean; canceled: boolean }[] = [];
     const recordWheel = (event: WheelEvent) =>

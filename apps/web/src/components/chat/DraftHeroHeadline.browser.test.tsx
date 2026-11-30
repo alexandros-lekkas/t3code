@@ -70,8 +70,10 @@ it("the new-thread project picker follows the manual sidebar project order", asy
     // AppRoot brings its own router.
     router: false,
   });
-  // The shell snapshot has arrived once the sidebar lists the project.
-  await expect.element(page.getByText("render", { exact: true }).first()).toBeVisible();
+  // The shell snapshot has arrived once the headline names the project.
+  await expect
+    .element(page.getByRole("heading", { name: "What should we build in render?" }))
+    .toBeVisible();
   const trigger = document.querySelector<HTMLElement>("[data-draft-project-trigger]");
   if (!trigger) throw new Error("The draft project picker did not render.");
   await userEvent.click(page.elementLocator(trigger));

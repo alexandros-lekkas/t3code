@@ -45,7 +45,8 @@ it("fits the frame to the page's height and scrolls only the card", async () => 
   await using _screen = await render(dialog);
   const { frame, card } = frameAndCard();
   await reportHeight(frame, 300);
-  expect(frame.getBoundingClientRect().height).toBe(300);
+  // The popup scales in on mount, and a client rect includes that scale.
+  await vi.waitFor(() => expect(frame.getBoundingClientRect().height).toBe(300));
   expect(card.scrollHeight).toBe(card.clientHeight);
   await reportHeight(frame, 5000);
   expect(frame.getBoundingClientRect().height).toBe(5000);
@@ -58,6 +59,8 @@ it("zooms by reflowing the page to the card's width instead of overflowing it", 
   await using _screen = await render(dialog);
   const { frame, card } = frameAndCard();
   await reportHeight(frame, 300);
+  // The popup scales in on mount, and a client rect includes that scale.
+  await vi.waitFor(() => expect(frame.getBoundingClientRect().height).toBe(300));
   const contentWidth = frame.getBoundingClientRect().width;
   for (let step = 0; step < 4; step += 1) {
     await userEvent.click(page.getByRole("button", { name: "Zoom in" }));

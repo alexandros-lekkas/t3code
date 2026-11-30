@@ -720,7 +720,9 @@ it("a stashed prompt ending in a file chip restores with the chip", async () => 
   const chip = page.getByRole("button", { name: "Preview package.json" });
   await expect.element(chip).toBeVisible();
   // The stash shortcut is a no-op until the shell snapshot lists the project.
-  await expect.element(page.getByText("render", { exact: true }).first()).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "What should we build in render?" }))
+    .toBeVisible();
 
   const editor = page.getByTestId("composer-editor");
   await userEvent.click(editor);

@@ -138,7 +138,8 @@ it.each([
 ])("clears the previous %s error after a successful retry", async (action, title) => {
   setup();
   await using screen = await render(
-    <ToastProvider timeout={0}>
+    // At the bottom, so the error toast does not cover the panel's controls for the retry.
+    <ToastProvider timeout={0} position="bottom-right">
       <ThreadRelationshipsPanel
         environmentId={environmentId}
         threadId={threadId}
