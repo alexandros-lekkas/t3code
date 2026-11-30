@@ -5,7 +5,7 @@
    Cogenly's value as its fallback.
 
    The surface is an 8x8 grid of 4px cells (a few merged 2x2), toned by height
-   on the splash's ember ramp, drawn from the SVG sprites in
+   on the splash's Boat-blue ramp, drawn from the SVG sprites in
    pixelButton.sprites.css. The
    sprites stack frames vertically and every motion here steps through them
    with `steps()` on a background position, in the splash's stop-motion
@@ -29,8 +29,8 @@
    Under any other accent (Settings → Appearance, data-accent on <html>) the
    same sprites are recolored: a flat layer of the accent sits over each
    sprite with `color` blending, which keeps the mosaic's lightness and takes
-   the accent's hue and saturation. The orange default keeps the tint
-   transparent, a no-op, so the ember ramp renders as drawn.
+   the accent's hue and saturation. The default keeps the tint
+   transparent, a no-op, so the Boat-blue ramp renders as drawn.
    Reduced motion: no sweep; hover is a brightness fade and the ghost a
    crossfade. */
 :root,
@@ -54,7 +54,7 @@
   overflow: hidden;
   border-radius: var(--radius-tile, 21.875%);
   /* The ramp's middle, under the image while it decodes. */
-  background-color: #f3592a;
+  background-color: #213794;
   background-image: linear-gradient(var(--pixel-tint), var(--pixel-tint)), var(--pixel-face);
   background-blend-mode: color, normal;
   background-size: var(--pixel-size) 100%;

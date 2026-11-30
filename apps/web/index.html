@@ -413,7 +413,7 @@
         color: #f5f5f5;
       }
 
-      /* The boot splash, ported from Cogenly, sits outside #root as a full-window ember
+      /* The boot splash sits outside #root as a full-window Boat-blue
          overlay, so it stays up while the app paints beneath; src/bootSplash.ts dissolves and
          removes it. Fixed colors in both themes. */
       #boot-shell {
@@ -423,7 +423,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(180deg, #ff7b3a, #e63e22);
+        background: linear-gradient(180deg, #263fa9, #18286e);
         color: #ffffff;
       }
 
@@ -439,7 +439,7 @@
         image-rendering: pixelated;
       }
 
-      /* The glyph's "c" is 72/128 of its box, so this makes it 12vmin tall (80px to 128px). */
+      /* The T3 wordmark spans 94/128 of its box. */
       #boot-shell-mark {
         position: relative;
         width: clamp(142px, 21.33vmin, 228px);
@@ -452,65 +452,6 @@
         display: block;
         width: 100%;
         height: 100%;
-      }
-
-      /* Loading loop for the mark, 2.4s: the dot steps well
-         out of the "c" (orbit radius 58 of 128, 13 clear of its outer edge at 36), circles it
-         once, then glides back into the opening on a plain ease-out and rests. The dot and its
-         arm are HTML boxes, not SVG, so these transform animations run on the compositor and
-         keep moving while the bundle evaluates. Positions are the SVG's 128 box as percents:
-         the c's center is (63, 64) and the docked dot is r 9 at (91, 64). */
-      #boot-shell-arm {
-        position: absolute;
-        inset: 0;
-        transform-origin: 49.22% 50%;
-        animation: boot-mark-orbit 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-      }
-
-      #boot-shell-dot {
-        position: absolute;
-        left: 64.06%;
-        top: 42.97%;
-        width: 14.06%;
-        height: 14.06%;
-        border-radius: 50%;
-        background: #ffffff;
-        animation: boot-mark-reach 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-      }
-
-      @keyframes boot-mark-orbit {
-        0% {
-          transform: rotate(0deg);
-        }
-        66%,
-        100% {
-          transform: rotate(-360deg);
-        }
-      }
-
-      /* 30 of 128 out from the docked radius; the dot is 18 wide, so 166.67% of itself. */
-      @keyframes boot-mark-reach {
-        0% {
-          transform: translateX(0);
-        }
-        14% {
-          transform: translateX(166.67%);
-        }
-        52% {
-          transform: translateX(166.67%);
-          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        88%,
-        100% {
-          transform: translateX(0);
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #boot-shell-arm,
-        #boot-shell-dot {
-          animation: none;
-        }
       }
 
       /* Desktop's database migration progress, under the mark; it leaves with the mark. */
@@ -781,8 +722,7 @@
     <div id="boot-shell">
       <canvas id="boot-shell-pixels" aria-hidden="true"></canvas>
       <div id="boot-shell-mark" aria-label="T3 Code splash screen">
-        <!-- Cogenly's white glyph, inline so it paints before any fetch: the "c" as SVG, the
-             dot as an HTML box so its orbit is composited. -->
+        <!-- The T3 wordmark, inline so it paints before any fetch. -->
         <svg
           id="boot-shell-logo"
           aria-hidden="true"
@@ -791,19 +731,16 @@
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M79.85 41.64A28 28 0 1 0 79.85 86.36"
-            stroke="#FFFFFF"
-            stroke-width="16"
-            stroke-linecap="round"
+            d="M33.4509 93V47.56H15.5309V37H64.3309V47.56H46.4109V93H33.4509ZM86.7253 93.96C82.832 93.96 78.9653 93.4533 75.1253 92.44C71.2853 91.3733 68.032 89.88 65.3653 87.96L70.4053 78.04C72.5386 79.5867 75.0186 80.8133 77.8453 81.72C80.672 82.6267 83.5253 83.08 86.4053 83.08C89.6586 83.08 92.2186 82.44 94.0853 81.16C95.952 79.88 96.8853 78.12 96.8853 75.88C96.8853 73.7467 96.0586 72.0667 94.4053 70.84C92.752 69.6133 90.0853 69 86.4053 69H80.4853V60.44L96.0853 42.76L97.5253 47.4H68.1653V37H107.365V45.4L91.8453 63.08L85.2853 59.32H89.0453C95.9253 59.32 101.125 60.8667 104.645 63.96C108.165 67.0533 109.925 71.0267 109.925 75.88C109.925 79.0267 109.099 81.9867 107.445 84.76C105.792 87.48 103.259 89.6933 99.8453 91.4C96.432 93.1067 92.0586 93.96 86.7253 93.96Z"
+            fill="#FFFFFF"
           />
         </svg>
-        <div id="boot-shell-arm"><div id="boot-shell-dot"></div></div>
         <p id="boot-shell-progress" role="status" aria-live="polite"></p>
       </div>
     </div>
     <script>
-      // Pixel ember for the boot splash: an abstract mosaic of big blocks (1x1 and some 2x2
-      // cells, about 25 columns) in five quantized ember tones, drawn on one canvas at cell
+      // Pixel mosaic for the boot splash: an abstract mosaic of big blocks (1x1 and some 2x2
+      // cells, about 25 columns) in five quantized Boat-blue tones, drawn on one canvas at cell
       // resolution and upscaled with image-rendering: pixelated. While loading, a few blocks
       // at a time step to a neighboring tone (redrawn at 15fps). For the exit,
       // src/bootSplash.ts calls dissolve(): a stop-motion dissolve that rises up the window
@@ -828,20 +765,22 @@
         const TICK_SLACK_MS = 4;
         const GLYPH_STEP_TICKS = 2;
         const TONES = [
-          [255, 128, 64],
-          [250, 108, 52],
-          [243, 89, 42],
-          [235, 72, 36],
-          [222, 58, 30],
+          [43, 71, 188],
+          [38, 63, 169],
+          [33, 55, 148],
+          [28, 47, 128],
+          [24, 40, 110],
         ];
         // The one in-between frame a block shows before it is gone.
-        const DEEP = [196, 48, 26];
+        const DEEP = [19, 31, 87];
         const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
         // Height of the dissolving band, as a share of the window.
         const BAND = 0.3;
-        // The glyph's "c" path in its 128 box, and the in-between tone of its white blocks.
-        const GLYPH_PATH = new Path2D("M79.85 41.64A28 28 0 1 0 79.85 86.36");
-        const GLYPH_FADE = [255, 196, 168];
+        // The T3 wordmark's path in its 128 box, and the in-between tone of its white blocks.
+        const GLYPH_PATH = new Path2D(
+          "M33.4509 93V47.56H15.5309V37H64.3309V47.56H46.4109V93H33.4509ZM86.7253 93.96C82.832 93.96 78.9653 93.4533 75.1253 92.44C71.2853 91.3733 68.032 89.88 65.3653 87.96L70.4053 78.04C72.5386 79.5867 75.0186 80.8133 77.8453 81.72C80.672 82.6267 83.5253 83.08 86.4053 83.08C89.6586 83.08 92.2186 82.44 94.0853 81.16C95.952 79.88 96.8853 78.12 96.8853 75.88C96.8853 73.7467 96.0586 72.0667 94.4053 70.84C92.752 69.6133 90.0853 69 86.4053 69H80.4853V60.44L96.0853 42.76L97.5253 47.4H68.1653V37H107.365V45.4L91.8453 63.08L85.2853 59.32H89.0453C95.9253 59.32 101.125 60.8667 104.645 63.96C108.165 67.0533 109.925 71.0267 109.925 75.88C109.925 79.0267 109.099 81.9867 107.445 84.76C105.792 87.48 103.259 89.6933 99.8453 91.4C96.432 93.1067 92.0586 93.96 86.7253 93.96Z",
+        );
+        const GLYPH_FADE = [176, 188, 240];
         const glyphCanvas = document.createElement("canvas");
         const glyphContext = glyphCanvas.getContext("2d");
         Object.assign(glyphCanvas.style, {
@@ -972,7 +911,7 @@
         }
 
         // The glyph's pixelation, sampled ahead of the exit (on load and resize) so no step
-        // pays for it: the "c" as white blocks at each size, on grids aligned with the mosaic.
+        // pays for it: the wordmark as white blocks at each size, on grids aligned with the mosaic.
         let glyphLevels = null;
         const glyphSizes = () => [Math.round(cell / 4), Math.round(cell / 2), cell];
         const coverageFor = (size) => (size >= cell / 2 ? 0.28 : 0.4);
@@ -989,10 +928,8 @@
           sample.height = side;
           const pen = sample.getContext("2d");
           pen.setTransform(scale, 0, 0, scale, box.left - left, box.top - top);
-          pen.strokeStyle = "#fff";
-          pen.lineWidth = 16;
-          pen.lineCap = "round";
-          pen.stroke(GLYPH_PATH);
+          pen.fillStyle = "#fff";
+          pen.fill(GLYPH_PATH);
           const alpha = pen.getImageData(0, 0, side, side).data;
           glyphLevels = glyphSizes().map((size) => {
             const found = [];
@@ -1011,25 +948,6 @@
             }
             return found;
           });
-        }
-
-        // The dot moves, so its blocks are found at the exit, analytically (a handful).
-        function dotBlocks(size, cx, cy, radius) {
-          const found = [];
-          for (let y = Math.floor((cy - radius) / size) * size; y < cy + radius; y += size) {
-            for (let x = Math.floor((cx - radius) / size) * size; x < cx + radius; x += size) {
-              let covered = 0;
-              for (let i = 0; i < 8; i++) {
-                for (let j = 0; j < 8; j++) {
-                  const dx = x + (i + 0.5) * (size / 8) - cx;
-                  const dy = y + (j + 0.5) * (size / 8) - cy;
-                  if (dx * dx + dy * dy <= radius * radius) covered++;
-                }
-              }
-              if (covered / 64 >= coverageFor(size)) found.push({ x, y, size });
-            }
-          }
-          return found;
         }
 
         // Pixelation steps, GLYPH_STEP_TICKS ticks each: a quarter, half, then a full mosaic
@@ -1120,23 +1038,11 @@
               block.tick = Math.min(ticks - 1, Math.floor(at * ticks));
               counts[block.tick]++;
             });
-            // The precomputed "c" levels plus the dot where its orbit has it now.
+            // The precomputed wordmark levels.
             let glyph = null;
             if (mark && glyphLevels) {
-              const dot = document.getElementById("boot-shell-dot").getBoundingClientRect();
-              const radius = (9 * mark.getBoundingClientRect().width) / 128;
-              const sizes = glyphSizes();
-              glyph = glyphLevels.map((level, index) =>
-                level
-                  .concat(
-                    dotBlocks(
-                      sizes[index],
-                      dot.left + dot.width / 2,
-                      dot.top + dot.height / 2,
-                      radius,
-                    ),
-                  )
-                  .map((block) => ({ ...block, lag: Math.random() < 0.5 ? 0 : 1 })),
+              glyph = glyphLevels.map((level) =>
+                level.map((block) => ({ ...block, lag: Math.random() < 0.5 ? 0 : 1 })),
               );
             }
             return new Promise((resolve) => {

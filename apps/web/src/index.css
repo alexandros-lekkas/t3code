@@ -1352,7 +1352,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
 /* Fork (Cogenly look): tokens and theme keys that override the defaults above. Named themes
    below still outrank them. The rest of the fork's CSS is imported at the end of this file. */
-@import "./cogenly/tokens.css";
+@import "./look/tokens.css";
 
 /* Theme files are expressed in app color roles and mapped to the existing
    semantic surface tokens here. Keep this block after the sidebar-version
@@ -2721,7 +2721,7 @@ code {
 }
 
 /* Fork (Cogenly look): utilities, global rules and chat markdown, after everything upstream. */
-@import "./cogenly/utilities.css";
-@import "./cogenly/base.css";
-@import "./cogenly/markdown.css";
-@import "./cogenly/layoutCrossfade.css";
+@import "./look/utilities.css";
+@import "./look/base.css";
+@import "./look/markdown.css";
+@import "./look/layoutCrossfade.css";

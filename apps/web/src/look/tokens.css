@@ -174,9 +174,9 @@
     "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono:
     ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  /* The ember of the Cogenly mark (assets/brand/cogenly-mark.svg). */
-  --color-brand-ember-from: #ff7b3a;
-  --color-brand-ember-to: #e63e22;
+  /* The Boat blue of the app icon (scripts/render-boat-mark.ts); the key keeps its ported name. */
+  --color-brand-ember-from: #3856d4;
+  --color-brand-ember-to: #213794;
 }
 
 @theme inline {
@@ -673,34 +673,30 @@
 }
 
 /* Accent colour (data-accent on <html>; `data-accent-preview` scopes the same ramp to one
-   element). Orange is the hand-tuned brand ramp and the default; every other preset sets one base
-   per theme and derives the ramp, so send buttons, CTAs and highlights follow it. Nothing in this
-   app sets data-accent yet, so orange always applies.
-
-   Orange, the brand from the logo (--color-brand-ember-*), used sparingly. Light: a burnt orange
-   that keeps white text at 4.7:1. Dark: the brand orange itself; text-bearing brand buttons start
-   a step deeper so a semibold white label holds 3.2:1 at the top, and hover lifts to the pure
-   ramp. */
+   element). The default is the Boat blue of the app icon (scripts/render-boat-mark.ts), hand-tuned
+   and deep in both themes; it keeps the preset name "orange" from the port. Every other preset
+   sets one base per theme and derives the ramp, so send buttons, CTAs and highlights follow it.
+   Nothing in this app sets data-accent yet, so the default always applies. */
 :root,
 [data-accent-preview="orange"] {
-  --brand-accent-fill: #c94a14;
-  --brand-accent-fill-hover: #b8420f;
-  --brand-accent-fill-deep: #b03d10;
+  --brand-accent-fill: #263fa9;
+  --brand-accent-fill-hover: #213794;
+  --brand-accent-fill-deep: #1c2f80;
   --brand-accent-tint: color-mix(in srgb, var(--brand-accent-fill) 12%, transparent);
-  --brand-accent-cta-top: var(--brand-accent-fill);
-  --brand-accent-cta-bottom: var(--brand-accent-fill-deep);
-  --brand-accent-cta-top-hover: #d9511a;
-  --brand-accent-cta-bottom-hover: var(--brand-accent-fill);
+  --brand-accent-cta-top: #2b47bc;
+  --brand-accent-cta-bottom: var(--brand-accent-fill);
+  --brand-accent-cta-top-hover: #304dc6;
+  --brand-accent-cta-bottom-hover: #2b47bc;
 
   @variant dark {
-    --brand-accent-fill: #ff7b3a;
-    --brand-accent-fill-hover: #ff8a4c;
-    --brand-accent-fill-deep: #e63e22;
-    --brand-accent-tint: color-mix(in srgb, var(--brand-accent-fill) 14%, transparent);
-    --brand-accent-cta-top: #f2652a;
-    --brand-accent-cta-bottom: var(--brand-accent-fill-deep);
-    --brand-accent-cta-top-hover: var(--brand-accent-fill);
-    --brand-accent-cta-bottom-hover: #f0472d;
+    --brand-accent-fill: #2b47bc;
+    --brand-accent-fill-hover: #3856d4;
+    --brand-accent-fill-deep: #213794;
+    --brand-accent-tint: color-mix(in srgb, var(--brand-accent-fill) 22%, transparent);
+    --brand-accent-cta-top: #304dc6;
+    --brand-accent-cta-bottom: #263fa9;
+    --brand-accent-cta-top-hover: #3856d4;
+    --brand-accent-cta-bottom-hover: #2b47bc;
   }
 }
 :root[data-accent="blue"],
