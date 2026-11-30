@@ -420,9 +420,10 @@
   --icon-muted: var(--muted-foreground);
   --message-surface: var(--accent);
   --message-foreground: var(--foreground);
-  --message-action: var(--primary);
-  --message-action-foreground: var(--primary-foreground);
-  --message-action-hover: color-mix(in srgb, var(--primary) 90%, var(--background));
+  /* The send button takes the Boat blue accent. */
+  --message-action: var(--brand-accent-fill);
+  --message-action-foreground: var(--brand-accent-fill-foreground);
+  --message-action-hover: var(--brand-accent-fill-hover);
   --accent: var(--color-zinc-100);
   --accent-foreground: var(--color-zinc-900);
   --error: var(--color-red-500);
@@ -468,17 +469,17 @@
     color-scheme: dark;
     /* Keep controls and floating surfaces close to the neutral-black canvas.
        Borders and hover states provide separation without milky gray fills. */
-    /* Sampled from the reference window: one slightly cool near-black canvas
-       (13,13,15), with surfaces stepping up from it in cool greys whose blue
-       channel sits a few levels above red. */
-    --background: #0d0d0f;
-    /* The details card: (22,24,27) under its header rows, (19,21,24) at the
+    /* True black canvas, as in stock T3. Surfaces step up from it in the cool
+       greys of the reference window (blue a few levels above red), each seven
+       levels below its sampled value so the whole ramp sits on black. */
+    --background: #000;
+    /* The details card: (15,17,20) under its header rows, (11,13,16) at the
        bottom, once the sheen below is added. */
-    --surface-raised: #121417;
-    /* The composer fill, measured at (18,21,22). */
-    --composer-surface: #121516;
-    /* The changed-files card sits at (19,21,24), as in the reference. */
-    --changed-files-surface: #131518;
+    --surface-raised: #0b0d10;
+    /* The composer fill, (11,14,15). */
+    --composer-surface: #0b0e0f;
+    /* The changed-files card sits at (12,14,17). */
+    --changed-files-surface: #0c0e11;
     --surface-raised-sheen-top: rgb(255 255 255 / 2%);
     --surface-raised-sheen-bottom: rgb(255 255 255 / 0%);
     /* Floating cards (details card, popovers) get a soft edge about nine
@@ -529,9 +530,9 @@
        floor: 4.85:1 on the canvas, 4.58:1 on the composer, 4.44:1 on cards,
        so it cannot go darker without failing on card surfaces. */
     --foreground: #f2f4f7;
-    --card: #16181b;
+    --card: #0f1114;
     --card-foreground: #f2f4f7;
-    --popover: #16181b;
+    --popover: #0f1114;
     --popover-foreground: #f2f4f7;
     --brand-accent-fill-foreground: var(--color-white);
     /* Neutral primary: the foreground white with the canvas as its text
@@ -549,18 +550,18 @@
        text reads clearly as secondary to what the user typed. Still 4.85:1 on
        the canvas; the composer draws it at 75% for a quieter hint. */
     --placeholder: var(--muted-foreground);
-    /* Inline code chips in the transcript sit on a (30,32,35) fill. */
-    --inline-code-surface: #1e2023;
+    /* Inline code chips in the transcript sit on a (23,25,28) fill. */
+    --inline-code-surface: #17191c;
     --accent: --alpha(var(--color-white) / 4%);
-    /* User bubbles sit at (19,21,24), like the reference cards. */
-    --message-surface: #131518;
+    /* User bubbles sit at (12,14,17), like the cards. */
+    --message-surface: #0c0e11;
     --accent-foreground: var(--color-neutral-100);
     --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
     --error-foreground: var(--color-red-400);
     --tool-error-icon: #fca5a5;
     --error-surface: color-mix(in srgb, var(--error) 16%, transparent);
-    --border: --alpha(var(--color-white) / 6%);
-    --input: --alpha(var(--color-white) / 8%);
+    --border: --alpha(var(--color-white) / 8%);
+    --input: --alpha(var(--color-white) / 11%);
     --info-foreground: var(--color-blue-400);
     --success-foreground: var(--color-emerald-400);
     --warning-foreground: var(--color-amber-400);
@@ -615,44 +616,44 @@
   --state-selected-foreground: var(--contrast-sidebar-foreground);
 
   @variant dark {
-    /* Every value here is sampled from the reference sidebar (RGB in
-       comments). The palette is slightly cool: blue a few levels above red. */
-    --background: #0d0d0f;
+    /* Black canvas as in stock T3; surfaces are the reference sidebar's cool
+       greys, seven levels below their sampled values (RGB in comments). */
+    --background: #000;
     --foreground: #f2f4f7;
-    --card: #0d0d0f;
+    --card: #000;
     --card-foreground: var(--foreground);
-    --accent: #191b1e;
+    --accent: #121417;
     --accent-foreground: #f7f9ff;
-    --muted: #0b0b0d;
+    --muted: #0a0a0c;
     --muted-foreground: #7d7f84;
     --border: rgb(255 255 255 / 8%);
     --input: rgb(255 255 255 / 18%);
     /* Seamless shell: rail, list and main pane share one surface with no
        dividers. Rows are cards; selection is one fill step up plus a hairline. */
-    --sidebar: #0d0d0f;
-    --nav-rail: #0d0d0f;
-    /* Rail icons at rest (139,141,144); the active button (19,21,24). */
+    --sidebar: #000;
+    --nav-rail: #000;
+    /* Rail icons at rest (139,141,144); the active button (12,14,17). */
     --nav-rail-muted: #8b8d90;
-    --nav-rail-selected: #131518;
-    /* The count bar is a track a shade below the canvas (9,12,13); its
-       selected segment (29,31,34); segment labels at rest (157,157,163). */
-    --sidebar-shelf-bar: #090c0d;
-    --sidebar-shelf-selected: #1d1f22;
+    --nav-rail-selected: #0c0e11;
+    /* The count bar is a track a shade above the canvas (7,9,10); its
+       selected segment (22,24,27); segment labels at rest (157,157,163). */
+    --sidebar-shelf-bar: #07090a;
+    --sidebar-shelf-selected: #16181b;
     --sidebar-shelf-muted: #9d9da3;
     --sidebar-foreground: var(--foreground);
     --sidebar-muted-foreground: var(--muted-foreground);
     /* Repository headings (150,152,155). */
     --sidebar-heading-foreground: #96989b;
     --sidebar-control-surface: rgb(255 255 255 / 3.5%);
-    /* Cards at rest (16,19,20), flat with no rim. */
-    --sidebar-card: #101314;
-    /* The search box (19,21,24); its placeholder (158,162,166) and icons (86,88,93). */
-    --sidebar-input-surface: #131518;
+    /* Cards at rest (9,12,13), flat with no rim. */
+    --sidebar-card: #090c0d;
+    /* The search box (12,14,17); its placeholder (158,162,166) and icons (86,88,93). */
+    --sidebar-input-surface: #0c0e11;
     --sidebar-input-placeholder: #9ea2a6;
     --sidebar-icon-color: #56585d;
-    --sidebar-row-hover: #141718;
-    /* The selected card's base fill (25,27,30); corner-glow adds the wash. */
-    --sidebar-row-active: #191b1e;
+    --sidebar-row-hover: #0d1011;
+    /* The selected card's base fill (18,20,23); corner-glow adds the wash. */
+    --sidebar-row-active: #121417;
     --sidebar-row-selected: var(--sidebar-row-active);
     --sidebar-border: var(--border);
     /* Upstream dims row metadata to a fixed grey here; Cogenly's follows muted. */

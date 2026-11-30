@@ -12,7 +12,7 @@ export type ComposerControlSize = "sm" | "xs";
  * The icon → label → chevron gap. Pickers that wrap their content in an inner row (the model
  * picker's tooltip span, the Codex effort label) use it too, so every control reads the same.
  */
-export function composerControlGapClassName(size: ComposerControlSize) {
+function composerControlGapClassName(size: ComposerControlSize) {
   return size === "xs" ? "gap-1" : "gap-1.5";
 }
 
