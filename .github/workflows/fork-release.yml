@@ -1,4 +1,4 @@
-# Fork (alexandros-lekkas/t3code): builds the macOS arm64 app from boat and publishes it as a
+# Fork (alexandros-lekkas/t3code): builds the macOS arm64 app from main and publishes it as a
 # GitHub release of this fork. Installed fork builds read this repository's feed (baked into
 # app-update.yml) and install updates themselves; see apps/desktop/src/updates/unsignedMacUpdate.ts.
 # The release also carries the t3 CLI archives and SHA256SUMS, which remote servers download to
@@ -10,7 +10,7 @@ name: Fork release
 
 on:
   push:
-    branches: [boat]
+    branches: [main]
     paths-ignore:
       - "**/*.md"
       - "docs/**"

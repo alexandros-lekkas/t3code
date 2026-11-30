@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Fork (alexandros-lekkas/t3code): the checks a boat commit must pass, on a GitHub-hosted
+# Fork (alexandros-lekkas/t3code): the checks a main commit must pass, on a GitHub-hosted
 # ubuntu runner. Used by fork-checks.yml and by fork-sync.yml after merging an upstream release.
 #
 #   fork-checks.sh            (needs upstream main fetched as refs/remotes/upstream/main)
 #
-# Upstream tested its own code, so only what boat changes is tested: the Boat features and any
-# conflict fixes, i.e. the diff from the newest upstream commit boat contains (`check:changed`
+# Upstream tested its own code, so only what main changes is tested: the Boat features and any
+# conflict fixes, i.e. the diff from the newest upstream commit main contains (`check:changed`
 # runs the tests beside and importing changed files). Typecheck, lint and i18n stay repo-wide;
 # they are fast. Each step logs to $FORK_CHECKS_LOG_DIR/<step>.log; failed step names go to
 # failed.txt.
@@ -16,7 +16,7 @@ if [[ -z "$base" ]]; then
   echo "::error::Fetch upstream main first: git fetch https://github.com/pingdotgg/t3code.git main:refs/remotes/upstream/main"
   exit 1
 fi
-echo "Testing what boat changes since upstream $(git log -1 --format='%h %s' "$base")"
+echo "Testing what main changes since upstream $(git log -1 --format='%h %s' "$base")"
 
 log_dir="${FORK_CHECKS_LOG_DIR:-${RUNNER_TEMP:-/tmp}/fork-checks}"
 rm -rf "$log_dir"

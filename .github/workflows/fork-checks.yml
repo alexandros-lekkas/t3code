@@ -1,8 +1,8 @@
 # Fork (alexandros-lekkas/t3code): runs .github/scripts/fork-checks.sh on a GitHub-hosted runner.
 # Upstream's CI needs Blacksmith runners this fork does not have, so it is disabled here.
 #
-# It also guards fork-release.yml, which something keeps disabling: on every push to boat, every
-# hour and on every dispatch, the guard job turns it back on and starts the build boat missed.
+# It also guards fork-release.yml, which something keeps disabling: on every push to main, every
+# hour and on every dispatch, the guard job turns it back on and starts the build main missed.
 # The guard lives here, not in its own file, because this workflow has stayed enabled.
 name: Fork checks
 
@@ -12,14 +12,14 @@ on:
       ref:
         description: Branch, tag or commit to check
         required: false
-        default: boat
+        default: main
       guard_only:
         description: Only run the release guard, not the checks
         type: boolean
         required: false
         default: false
   push:
-    branches: [boat]
+    branches: [main]
     paths-ignore:
       - "**/*.md"
       - "docs/**"
@@ -106,17 +106,17 @@ jobs:
             echo "Fork release is active."
           fi
 
-          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/boat" --jq .sha)"
+          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
           dispatched=false
           reason=""
           if [[ "$(gh api "$api/runs?head_sha=$head&per_page=1" --jq .total_count)" != "0" ]]; then
-            reason="boat ($head) already has a Fork release run"
+            reason="main ($head) already has a Fork release run"
           elif [[ "$GITHUB_EVENT_NAME" == "push" && "$was_disabled" == "false" ]]; then
             # The push that started this run started the release itself, if its paths asked for one.
             reason="this push starts its own Fork release run"
           else
-            # Build only if boat changed something fork-release.yml builds on a push (its paths-ignore).
-            last="$(gh api "$api/runs?branch=boat&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
+            # Build only if main changed something fork-release.yml builds on a push (its paths-ignore).
+            last="$(gh api "$api/runs?branch=main&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
             if [[ -z "$last" ]]; then
               changed="(no earlier run)"
             else
@@ -127,9 +127,9 @@ jobs:
             if [[ -z "$changed" ]]; then
               reason="nothing to build changed since the last Fork release run ($last)"
             else
-              gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref boat
+              gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref main
               dispatched=true
-              echo "::warning::boat ($head) had no Fork release run. Started one."
+              echo "::warning::main ($head) had no Fork release run. Started one."
             fi
           fi
           [[ -z "$reason" ]] || echo "No build started: $reason."
@@ -137,7 +137,7 @@ jobs:
           if [[ "$was_disabled" == "true" ]]; then
             title="Fork release was disabled"
             if [[ "$dispatched" == "true" ]]; then
-              outcome="It started the release build that boat ($head) was missing."
+              outcome="It started the release build that main ($head) was missing."
             else
               outcome="No build was started: $reason."
             fi

@@ -22,7 +22,7 @@ upstream_refs=()
 exclude=()
 while IFS=' ' read -r merge subject; do
   # fork-sync.yml's merge subject; Fork-Sync: is not parsed as a trailer when lines follow it.
-  [[ "$subject" =~ ^Merge\ upstream\ (v[^ ]+)\ into\ boat$ ]] || continue
+  [[ "$subject" =~ ^Merge\ upstream\ (v[^ ]+)\ into\ (boat|main)$ ]] || continue
   upstream_refs+=("${BASH_REMATCH[1]}")
   exclude+=("^$(git rev-parse "$merge^2")")
 done < <(git log --merges --format='%H %s' "${range[@]}")
@@ -82,5 +82,5 @@ fi
     printf 'No Boat commits.\n'
   fi
   printf '\n</details>\n\n'
-  printf 'Built from %s on boat. Self-signed (not notarized) macOS arm64 build, plus t3 server archives for macOS arm64 and Linux x64/arm64. Installed fork builds update themselves from this feed; to install by hand, unzip and move the app into /Applications.\n' "${head:0:10}"
+  printf 'Built from %s on main. Self-signed (not notarized) macOS arm64 build, plus t3 server archives for macOS arm64 and Linux x64/arm64. Installed fork builds update themselves from this feed; to install by hand, unzip and move the app into /Applications.\n' "${head:0:10}"
 }
